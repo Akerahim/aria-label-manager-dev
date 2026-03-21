@@ -3122,37 +3122,60 @@ function previewVisual(input) {
   preview.innerHTML = `<img src="${url}" style="width:100%;height:200px;object-fit:cover;border-radius:8px">`;
 }
 
-function generateSmartUrl() {
+async function generateSmartUrl() {
   const title = document.getElementById("smart-title")?.value.trim();
   if (!title) { showToast("Saisis un titre de sortie.", true); return; }
   const spotify = document.getElementById("smart-spotify")?.value.trim();
   const youtube = document.getElementById("smart-youtube")?.value.trim();
   const apple = document.getElementById("smart-apple")?.value.trim();
   const deezer = document.getElementById("smart-deezer")?.value.trim();
-  if (!spotify && !youtube && !apple && !deezer) {
-    showToast("Ajoute au moins un lien de plateforme.", true); return;
+  const sourceUrl = spotify || youtube || apple || deezer;
+  if (!sourceUrl) { showToast("Ajoute au moins un lien de plateforme.", true); return; }
+
+  showToast("Recherche en cours...");
+  try {
+    const resp = await fetch(`https://api.song.link/v1-alpha.1/links?url=${encodeURIComponent(sourceUrl)}`);
+    if (!resp.ok) throw new Error("Odesli API error");
+    const data = await resp.json();
+
+    const result = document.getElementById("smart-url-result");
+    const output = document.getElementById("smart-url-output");
+    const pageTitle = document.getElementById("smart-page-title");
+    const pageLinks = document.getElementById("smart-page-links");
+
+    output.value = data.pageUrl || `https://song.link/s/${sourceUrl}`;
+    pageTitle.textContent = title;
+
+    const platformNames = {
+      spotify: "🎵 Spotify", youtube: "▶️ YouTube", youtubeMusic: "🎶 YouTube Music",
+      appleMusic: "🍎 Apple Music", deezer: "💜 Deezer", tidal: "🌊 Tidal",
+      amazonMusic: "📦 Amazon Music", soundcloud: "☁️ SoundCloud"
+    };
+    const links = Object.entries(data.linksByPlatform || {})
+      .filter(([, v]) => v.url)
+      .map(([k, v]) => `<a href="${v.url}" target="_blank" style="color:var(--gold);text-decoration:none;font-size:12px">${platformNames[k] || k}</a>`)
+      .join("");
+    pageLinks.innerHTML = links || "Aucun lien trouvé";
+    result.style.display = "block";
+    showToast("Smart URL générée !");
+  } catch(e) {
+    // Fallback si API échoue
+    const result = document.getElementById("smart-url-result");
+    const output = document.getElementById("smart-url-output");
+    const pageTitle = document.getElementById("smart-page-title");
+    const pageLinks = document.getElementById("smart-page-links");
+    output.value = `https://song.link/${encodeURIComponent(sourceUrl)}`;
+    pageTitle.textContent = title;
+    const links = [
+      { label: "🎵 Spotify", url: spotify },
+      { label: "▶️ YouTube", url: youtube },
+      { label: "🍎 Apple Music", url: apple },
+      { label: "💜 Deezer", url: deezer }
+    ].filter(l => l.url);
+    pageLinks.innerHTML = links.map(l => `<a href="${l.url}" target="_blank" style="color:var(--gold);text-decoration:none;font-size:12px">${l.label}</a>`).join("");
+    result.style.display = "block";
+    showToast("Smart URL générée (mode hors-ligne).");
   }
-  // Génération d'une URL Odesli/Songlink gratuite depuis Spotify si disponible
-  const result = document.getElementById("smart-url-result");
-  const output = document.getElementById("smart-url-output");
-  const pageTitle = document.getElementById("smart-page-title");
-  const pageLinks = document.getElementById("smart-page-links");
-  const base = spotify
-    ? `https://song.link/s/${spotify.split("/track/")[1]?.split("?")[0] || ""}`
-    : `https://odesli.co`;
-  output.value = base || "https://song.link/";
-  pageTitle.textContent = title;
-  const links = [
-    { label: "🎵 Spotify", url: spotify },
-    { label: "▶️ YouTube", url: youtube },
-    { label: "🍎 Apple Music", url: apple },
-    { label: "💜 Deezer", url: deezer }
-  ].filter(l => l.url);
-  pageLinks.innerHTML = links.map(l =>
-    `<a href="${l.url}" target="_blank" style="color:var(--gold);text-decoration:none;font-size:12px">${l.label}</a>`
-  ).join("");
-  result.style.display = "block";
-  showToast("Smart URL générée !");
 }
 
 function copySmartUrl() {

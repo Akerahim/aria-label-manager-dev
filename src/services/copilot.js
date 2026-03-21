@@ -171,6 +171,40 @@ async function generateCopilotReply({ db, actorUser, dashboard, locale, section,
   const company = companyResult.rows[0] || {};
   const memories = memoriesResult.rows;
 
+  // Charger les compétences agent actives (agent_skills)
+  let agentSkills = [];
+  try {
+    const skillsResult = await db.query("SELECT name, slug, enabled FROM agent_skills WHERE enabled = true ORDER BY name ASC");
+    agentSkills = skillsResult.rows;
+  } catch (_e) {
+    // Table agent_skills peut ne pas encore exister — on continue sans erreur
+  }
+
+  // Compétence universelle : Promotion musicale (ARIA Promo)
+  const promoSkillBlock = lang === "en"
+    ? `You are also an expert music promotion agent. You can:
+- Analyze and target contacts (radios, TV, blogs, playlists, influencers)
+- Write personalized promotion emails (pitch, follow-up, thank you)
+- Create multi-channel campaigns (email, social media, press)
+- Advise on release strategy (timing, platforms, budget)
+- Generate promotional copy adapted to each platform
+- Search media contacts by genre, geographic area and reach
+Adapt your answers to the label and artist context.`
+    : `Tu es aussi un agent de promotion musicale expert. Tu peux :
+- Analyser et cibler les contacts (radios, TV, blogs, playlists, influenceurs)
+- Rédiger des emails de promotion personnalisés (pitch, relance, remerciement)
+- Créer des campagnes multi-canal (email, réseaux sociaux, presse)
+- Conseiller sur la stratégie de sortie (timing, plateformes, budget)
+- Générer des textes promotionnels adaptés à chaque plateforme
+- Rechercher des contacts médias par genre, zone géographique et reach
+Adapte tes réponses au contexte du label et de l'artiste concerné.`;
+
+  const activeSkillsLine = agentSkills.length > 0
+    ? (lang === "en"
+      ? `Active agent skills: ${agentSkills.map(s => s.name).join(", ")}.`
+      : `Compétences agent actives: ${agentSkills.map(s => s.name).join(", ")}.`)
+    : "";
+
   let taskCreated = null;
   if (maybeNeedTask(message, lang)) {
     taskCreated = await createTask(db, actorUser.id, {
@@ -228,6 +262,8 @@ async function generateCopilotReply({ db, actorUser, dashboard, locale, section,
       summary,
       companyLine,
       memoriesLine,
+      promoSkillBlock,
+      activeSkillsLine,
       contextLine,
       requestLine,
       historyLine,
