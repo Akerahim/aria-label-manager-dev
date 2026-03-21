@@ -3505,3 +3505,21 @@ button {
 [data-theme="light"] .grant-card-name { color: #8b5e00; }
 [data-theme="light"] .grant-card--green .grant-card-name { color: #145c47; }
 [data-theme="light"] .grant-card-desc { color: var(--text-soft); }
+
+/* Nav groupes collapsibles — v2 (classes sans conflit) */
+.nav-grp { margin-bottom: 2px; }
+.nav-grp-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; background: none; border: none; cursor: pointer;
+  padding: 10px 12px 3px; color: var(--text-faint);
+  font-size: 10px; font-family: var(--font-mono);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  transition: color 0.2s;
+}
+.nav-grp-hdr:hover { color: var(--text-soft); }
+.nav-grp-chevron { font-size: 9px; transition: transform 0.22s ease; margin-left: 4px; }
+.nav-grp-body { overflow: hidden; transition: max-height 0.28s ease, opacity 0.2s ease; max-height: 600px; opacity: 1; }
+.nav-grp.closed > .nav-grp-body { max-height: 0; opacity: 0; pointer-events: none; }
+.nav-grp.closed .nav-grp-chevron { transform: rotate(-90deg); }
+.sidebar.collapsed .nav-grp-hdr { display: none; }
+.sidebar.collapsed .nav-grp > .nav-grp-body { max-height: 600px !important; opacity: 1 !important; pointer-events: all !important; }

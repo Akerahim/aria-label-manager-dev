@@ -1402,16 +1402,9 @@ function renderGroupBadges() {
 }
 
 function toggleNavGroup(group) {
-  const groupEl = document.querySelector(`.nav-group[data-group="${group}"]`);
+  const groupEl = document.querySelector(`.nav-grp[data-grp="${group}"]`);
   if (!groupEl) return;
-  const isOpen = groupEl.classList.contains("open");
-  if (isOpen) {
-    groupEl.classList.remove("open");
-    state.openNavGroups.delete(group);
-  } else {
-    groupEl.classList.add("open");
-    state.openNavGroups.add(group);
-  }
+  groupEl.classList.toggle("closed");
   renderGroupBadges();
 }
 
@@ -1425,13 +1418,12 @@ function toggleSidebar() {
 }
 
 function restoreSidebarState() {
-  // Toujours démarrer avec la sidebar ouverte
   state.sidebarExpanded = true;
   localStorage.setItem("aria_sidebar_expanded", "1");
   const sidebar = document.getElementById("sidebar");
   if (sidebar) sidebar.classList.remove("collapsed");
-  // Ouvrir tous les groupes dans le DOM
-  document.querySelectorAll(".nav-group").forEach(el => el.classList.add("open"));
+  // Tous les groupes ouverts par défaut
+  document.querySelectorAll(".nav-grp").forEach(el => el.classList.remove("closed"));
 }
 
 function toggleCopilot() {
