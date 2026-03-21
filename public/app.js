@@ -1425,16 +1425,13 @@ function toggleSidebar() {
 }
 
 function restoreSidebarState() {
-  const saved = localStorage.getItem("aria_sidebar_expanded");
-  // Toujours démarrer expanded pour éviter le mode bloqué
-  state.sidebarExpanded = saved !== "0";
+  // Toujours démarrer avec la sidebar ouverte
+  state.sidebarExpanded = true;
+  localStorage.setItem("aria_sidebar_expanded", "1");
   const sidebar = document.getElementById("sidebar");
-  if (sidebar) sidebar.classList.toggle("collapsed", !state.sidebarExpanded);
+  if (sidebar) sidebar.classList.remove("collapsed");
   // Ouvrir tous les groupes dans le DOM
-  state.openNavGroups.forEach(g => {
-    const el = document.querySelector(`.nav-group[data-group="${g}"]`);
-    if (el) el.classList.add("open");
-  });
+  document.querySelectorAll(".nav-group").forEach(el => el.classList.add("open"));
 }
 
 function toggleCopilot() {

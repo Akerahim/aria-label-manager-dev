@@ -1852,10 +1852,8 @@ button {
   background: var(--gold);
 }
 
-/* Sidebar effondré - cacher les sous-items */
-.sidebar.collapsed .nav-group-items {
-  display: none;
-}
+/* Sidebar effondré - garder les items visibles (icônes seules) */
+/* Cette règle est gérée par .sidebar.collapsed .nav-group > .nav-group-items plus bas */
 
 /* Footer */
 .sidebar-footer {
