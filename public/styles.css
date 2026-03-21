@@ -51,9 +51,9 @@
   --surface: #1c1c21;
   --surface-alt: #22222a;
   --surface-soft: #16161a;
-  --text: #eeeef0;
-  --text-soft: #9898a0;
-  --text-faint: #5a5a62;
+  --text: #f4f4f6;
+  --text-soft: #b8b8c0;
+  --text-faint: #7a7a85;
   --title: #f8f8fa;
   --border: rgba(255, 255, 255, 0.07);
   --border-soft: rgba(255, 255, 255, 0.04);
@@ -621,8 +621,9 @@ button {
   flex: 1;
   display: flex;
   gap: 18px;
-  padding: 22px;
-  overflow: hidden;
+  padding: 28px 36px;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .left-column {
@@ -1911,8 +1912,9 @@ button {
   flex: 1;
   display: flex;
   gap: 18px;
-  padding: 22px;
-  overflow: hidden;
+  padding: 28px 36px;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* Topbar sans les badges de tabs */
@@ -2454,7 +2456,7 @@ button {
   padding: 8px 10px;
   border: none;
   background: transparent;
-  color: rgba(255,255,255,0.45);
+  color: rgba(255,255,255,0.75);
   cursor: pointer;
   border-radius: 8px;
   font-size: 13px;
@@ -3507,11 +3509,11 @@ button {
 [data-theme="light"] .grant-card-desc { color: var(--text-soft); }
 
 /* Nav groupes collapsibles — v2 (classes sans conflit) */
-.nav-grp { margin-bottom: 2px; }
+.nav-grp { margin-bottom: 4px; }
 .nav-grp-hdr {
   display: flex; align-items: center; justify-content: space-between;
   width: 100%; background: none; border: none; cursor: pointer;
-  padding: 10px 12px 3px; color: var(--text-faint);
+  padding: 14px 12px 6px; color: rgba(255,255,255,0.45);
   font-size: 10px; font-family: var(--font-mono);
   text-transform: uppercase; letter-spacing: 0.1em;
   transition: color 0.2s;
