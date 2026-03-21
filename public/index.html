@@ -181,6 +181,33 @@
             <span class="side-label">Réseaux sociaux</span>
           </button>
 
+          <div class="side-group-label">CRM &amp; Contacts</div>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="contacts" id="nav-btn-contacts" title="Contacts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span class="side-label">Contacts</span>
+          </button>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="mailing" id="nav-btn-mailing" title="Mailing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <span class="side-label">Mailing</span>
+          </button>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="invoices" id="nav-btn-invoices" title="Factures">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <span class="side-label">Factures</span>
+          </button>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="company" id="nav-btn-company" title="Profil société">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span class="side-label">Société</span>
+          </button>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="memory" id="nav-btn-memory" title="Mémoire &amp; Skills">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z"></path><path d="M12 6v6l4 2"></path></svg>
+            <span class="side-label">Mémoire &amp; Skills</span>
+          </button>
+
           <div class="side-group-label">Finance &amp; Subventions</div>
 
           <button class="side-item" type="button" data-action="nav-section" data-section="grants" id="nav-btn-grants" title="Subventions">
@@ -410,6 +437,297 @@
               </div>
               <div id="social-posts-grid" class="social-posts-grid">
                 <div class="social-empty">Entrez un sujet et cliquez Générer pour créer vos posts.</div>
+              </div>
+            </section>
+
+            <section class="detail-section hidden" id="contacts-section">
+              <div class="section-header">
+                <div>
+                  <p class="eyebrow">CRM</p>
+                  <h2>Contacts</h2>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn-ghost" type="button" data-action="show-import-contacts">&#x2B06; Importer CSV</button>
+                  <button class="btn-primary" type="button" data-action="open-add-contact">+ Contact</button>
+                </div>
+              </div>
+
+              <div class="contacts-toolbar" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+                <input type="text" id="contacts-search" placeholder="Rechercher..." class="editor-input" style="max-width:260px" oninput="searchContacts(this.value)">
+                <input type="text" id="contacts-tag-filter" placeholder="Filtrer par tag..." class="editor-input" style="max-width:160px">
+                <button class="btn-ghost" type="button" onclick="applyContactFilter()">Filtrer</button>
+              </div>
+
+              <div id="contacts-stats" style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap"></div>
+
+              <div class="list-card">
+                <div class="card-head">
+                  <span class="section-label" id="contacts-count">0 contacts</span>
+                </div>
+                <div id="contacts-list" class="contacts-list"></div>
+              </div>
+
+              <div class="modal-overlay hidden" id="contact-modal">
+                <div class="modal-card">
+                  <div class="modal-head">
+                    <span class="section-label" id="contact-modal-title">Nouveau contact</span>
+                    <button class="icon-btn" type="button" onclick="closeContactModal()">&#x2715;</button>
+                  </div>
+                  <form id="contact-form" class="stack-form" onsubmit="submitContactForm(event)">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                      <div class="field"><label>Prénom</label><input id="cf-first-name" type="text" placeholder="Marie"></div>
+                      <div class="field"><label>Nom</label><input id="cf-last-name" type="text" placeholder="Dupont"></div>
+                    </div>
+                    <div class="field"><label>Email</label><input id="cf-email" type="email" placeholder="marie@example.com"></div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                      <div class="field"><label>Téléphone</label><input id="cf-phone" type="tel"></div>
+                      <div class="field"><label>Société</label><input id="cf-company" type="text"></div>
+                    </div>
+                    <div class="field"><label>Rôle</label><input id="cf-role" type="text" placeholder="Artiste, Journaliste, Partenaire..."></div>
+                    <div class="field"><label>Tags (séparés par virgule)</label><input id="cf-tags" type="text" placeholder="artiste, newsletter, presse"></div>
+                    <div class="field"><label>Notes</label><textarea id="cf-notes" rows="2"></textarea></div>
+                    <label class="social-check"><input type="checkbox" id="cf-newsletter" checked> Abonné newsletter</label>
+                    <input type="hidden" id="cf-id">
+                    <div class="form-actions">
+                      <button class="btn-primary" type="submit">Enregistrer</button>
+                      <button class="btn-ghost" type="button" onclick="closeContactModal()">Annuler</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <div class="modal-overlay hidden" id="import-contacts-modal">
+                <div class="modal-card">
+                  <div class="modal-head">
+                    <span class="section-label">Import contacts CSV</span>
+                    <button class="icon-btn" type="button" onclick="closeImportModal()">&#x2715;</button>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:12px">
+                    <p style="font-size:13px;color:var(--text-soft)">Format CSV attendu : <code>firstName,lastName,email,phone,company,role,tags</code></p>
+                    <p style="font-size:12px;color:var(--text-faint)">Première ligne = en-têtes. Séparateur virgule ou point-virgule. Max 500 lignes.</p>
+                    <input type="file" id="csv-file-input" accept=".csv,.txt" style="font-size:13px">
+                    <div id="csv-preview" style="font-size:12px;color:var(--text-soft)"></div>
+                    <div class="form-actions">
+                      <button class="btn-primary" type="button" onclick="importContactsFromCSV()">Importer</button>
+                      <button class="btn-ghost" type="button" onclick="closeImportModal()">Annuler</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="detail-section hidden" id="mailing-section">
+              <div class="section-header">
+                <div>
+                  <p class="eyebrow">Email Marketing</p>
+                  <h2>Mailing</h2>
+                </div>
+                <button class="btn-primary" type="button" data-action="open-new-campaign">+ Nouvelle campagne</button>
+              </div>
+
+              <div id="mailing-stats" style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap"></div>
+
+              <div class="list-card">
+                <div class="card-head"><span class="section-label">Campagnes email</span></div>
+                <div id="campaigns-list"></div>
+              </div>
+
+              <div class="modal-overlay hidden" id="campaign-modal">
+                <div class="modal-card" style="max-width:700px;width:95vw">
+                  <div class="modal-head">
+                    <span class="section-label">Nouvelle campagne email</span>
+                    <button class="icon-btn" type="button" onclick="closeCampaignModal()">&#x2715;</button>
+                  </div>
+                  <form id="campaign-form" class="stack-form" onsubmit="submitCampaignForm(event)">
+                    <div class="field"><label>Objet</label><input id="camp-subject" type="text" required placeholder="Nouvelle sortie — [Titre]"></div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                      <div class="field"><label>Nom expéditeur</label><input id="camp-from-name" type="text" placeholder="ARIA Label"></div>
+                      <div class="field"><label>Email expéditeur</label><input id="camp-from-email" type="email" placeholder="contact@label.com"></div>
+                    </div>
+                    <div class="field"><label>Tags cibles (laisser vide = tous)</label><input id="camp-tags" type="text" placeholder="presse, artiste, partenaire"></div>
+                    <div class="field">
+                      <label>Corps de l'email (HTML)</label>
+                      <textarea id="camp-body" class="article-editor" rows="10" placeholder="&lt;p&gt;Bonjour {{first_name}},&lt;/p&gt;"></textarea>
+                    </div>
+                    <p style="font-size:11.5px;color:var(--text-faint)">Variables : <code>{{first_name}}</code> <code>{{last_name}}</code></p>
+                    <div id="camp-recipients-preview" style="font-size:12px;color:var(--text-soft)"></div>
+                    <div class="form-actions">
+                      <button class="btn-ghost" type="button" onclick="previewCampaignRecipients()">Voir destinataires</button>
+                      <button class="btn-primary" type="submit">Enregistrer</button>
+                      <button class="btn-ghost" type="button" onclick="closeCampaignModal()">Annuler</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </section>
+
+            <section class="detail-section hidden" id="invoices-section">
+              <div class="section-header">
+                <div>
+                  <p class="eyebrow">Facturation</p>
+                  <h2>Factures</h2>
+                </div>
+                <button class="btn-primary" type="button" data-action="open-new-invoice">+ Nouvelle facture</button>
+              </div>
+
+              <div id="invoices-stats" style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap"></div>
+
+              <div class="list-card">
+                <div class="card-head"><span class="section-label">Factures</span></div>
+                <div id="invoices-list"></div>
+              </div>
+
+              <div class="modal-overlay hidden" id="invoice-modal">
+                <div class="modal-card" style="max-width:680px;width:95vw">
+                  <div class="modal-head">
+                    <span class="section-label">Nouvelle facture</span>
+                    <button class="icon-btn" type="button" onclick="closeInvoiceModal()">&#x2715;</button>
+                  </div>
+                  <form id="invoice-form" class="stack-form" onsubmit="submitInvoiceForm(event)">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                      <div class="field"><label>Date d'émission</label><input id="inv-issue-date" type="date" required></div>
+                      <div class="field"><label>Date d'échéance</label><input id="inv-due-date" type="date"></div>
+                    </div>
+                    <div class="field"><label>Contact (client)</label>
+                      <select id="inv-contact" class="editor-select" style="width:100%"><option value="">— Sélectionner un contact —</option></select>
+                    </div>
+                    <div class="field">
+                      <label>Lignes de facturation</label>
+                      <div id="invoice-lines" style="display:flex;flex-direction:column;gap:6px"></div>
+                      <button type="button" class="btn-ghost" style="margin-top:6px;font-size:12px" onclick="addInvoiceLine()">+ Ajouter une ligne</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                      <div class="field"><label>TVA (%)</label><input id="inv-vat" type="number" value="20" min="0" max="100" step="0.1"></div>
+                      <div class="field"><label>Total TTC estimé</label><div id="inv-total-preview" style="padding:8px;font-size:16px;color:var(--gold);font-weight:700">0,00 €</div></div>
+                    </div>
+                    <div class="field"><label>Notes</label><textarea id="inv-notes" rows="2" placeholder="Conditions de paiement..."></textarea></div>
+                    <div class="form-actions">
+                      <button class="btn-primary" type="submit">Créer la facture</button>
+                      <button class="btn-ghost" type="button" onclick="closeInvoiceModal()">Annuler</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </section>
+
+            <section class="detail-section hidden" id="company-section">
+              <div class="section-header">
+                <div>
+                  <p class="eyebrow">Administration</p>
+                  <h2>Profil société</h2>
+                </div>
+                <button class="btn-primary" type="button" onclick="saveCompanyProfile()">Enregistrer</button>
+              </div>
+
+              <div class="list-card" style="padding:20px">
+                <form id="company-form" class="stack-form">
+                  <div class="side-group-label" style="padding:0 0 8px">Identité légale</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                    <div class="field"><label>Raison sociale</label><input id="cp-name" type="text" placeholder="Mon Label SAS"></div>
+                    <div class="field"><label>Forme juridique</label><input id="cp-legal-form" type="text" placeholder="SAS, SARL, Auto-entrepreneur..."></div>
+                    <div class="field"><label>SIRET (14 chiffres)</label><input id="cp-siret" type="text" maxlength="14" placeholder="12345678900012"></div>
+                    <div class="field"><label>SIREN (9 chiffres)</label><input id="cp-siren" type="text" maxlength="9" placeholder="123456789"></div>
+                    <div class="field"><label>N° TVA intracommunautaire</label><input id="cp-vat" type="text" placeholder="FR12345678900"></div>
+                  </div>
+                  <div class="side-group-label" style="padding:12px 0 8px">Coordonnées</div>
+                  <div class="field"><label>Adresse</label><input id="cp-address" type="text" placeholder="12 rue de la Musique"></div>
+                  <div style="display:grid;grid-template-columns:1fr 2fr 1fr;gap:12px">
+                    <div class="field"><label>Code postal</label><input id="cp-zip" type="text" placeholder="75001"></div>
+                    <div class="field"><label>Ville</label><input id="cp-city" type="text" placeholder="Paris"></div>
+                    <div class="field"><label>Pays</label><input id="cp-country" type="text" placeholder="France" value="France"></div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                    <div class="field"><label>Email</label><input id="cp-email" type="email" placeholder="contact@label.com"></div>
+                    <div class="field"><label>Téléphone</label><input id="cp-phone" type="tel"></div>
+                    <div class="field"><label>Site web</label><input id="cp-website" type="url" placeholder="https://monlabel.com"></div>
+                    <div class="field"><label>URL du logo</label><input id="cp-logo" type="url" placeholder="https://..."></div>
+                  </div>
+                  <div class="side-group-label" style="padding:12px 0 8px">Informations bancaires</div>
+                  <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px">
+                    <div class="field"><label>IBAN</label><input id="cp-iban" type="text" placeholder="FR76 0000 0000 0000 0000 0000 000"></div>
+                    <div class="field"><label>BIC/SWIFT</label><input id="cp-bic" type="text" placeholder="XXXXXXXX"></div>
+                  </div>
+                  <div class="side-group-label" style="padding:12px 0 8px">Configuration SMTP (envois email)</div>
+                  <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px">
+                    <div class="field"><label>Serveur SMTP</label><input id="smtp-host" type="text" placeholder="smtp.gmail.com"></div>
+                    <div class="field"><label>Port</label><input id="smtp-port" type="number" value="587" min="1" max="65535"></div>
+                    <div class="field"><label>Utilisateur SMTP</label><input id="smtp-user" type="text" placeholder="contact@label.com"></div>
+                    <div class="field"><label>Mot de passe SMTP</label><input id="smtp-pass" type="password" placeholder="••••••••"></div>
+                  </div>
+                </form>
+              </div>
+            </section>
+
+            <section class="detail-section hidden" id="memory-section">
+              <div class="section-header">
+                <div>
+                  <p class="eyebrow">IA</p>
+                  <h2>Mémoire &amp; Compétences</h2>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                    <p class="section-label">Mémoire copilote</p>
+                    <button class="btn-primary" style="font-size:11px;padding:4px 10px" type="button" data-action="open-add-memory">+ Mémoriser</button>
+                  </div>
+                  <div id="memory-list" class="list-card" style="padding:8px;min-height:200px"></div>
+
+                  <div class="modal-overlay hidden" id="memory-modal">
+                    <div class="modal-card">
+                      <div class="modal-head">
+                        <span class="section-label">Nouvelle entrée mémoire</span>
+                        <button class="icon-btn" type="button" onclick="closeMemoryModal()">&#x2715;</button>
+                      </div>
+                      <form class="stack-form" onsubmit="submitMemoryForm(event)">
+                        <div class="field"><label>Catégorie</label>
+                          <select id="mem-category" class="editor-select">
+                            <option value="general">Général</option>
+                            <option value="artist">Artiste</option>
+                            <option value="finance">Finance</option>
+                            <option value="legal">Juridique</option>
+                            <option value="contact">Contact</option>
+                            <option value="process">Processus</option>
+                          </select>
+                        </div>
+                        <div class="field"><label>Titre</label><input id="mem-title" type="text" required placeholder="Taux de royalties standard"></div>
+                        <div class="field"><label>Contenu</label><textarea id="mem-content" rows="4" required placeholder="Le taux standard pour nos artistes est de 18%..."></textarea></div>
+                        <div class="field"><label>Tags (séparés par virgule)</label><input id="mem-tags" type="text" placeholder="contrat, finance"></div>
+                        <div class="form-actions">
+                          <button class="btn-primary" type="submit">Mémoriser</button>
+                          <button class="btn-ghost" type="button" onclick="closeMemoryModal()">Annuler</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                    <p class="section-label">Compétences agent</p>
+                    <button class="btn-primary" style="font-size:11px;padding:4px 10px" type="button" data-action="open-add-skill">+ Compétence</button>
+                  </div>
+                  <div id="skills-list" class="list-card" style="padding:8px;min-height:200px"></div>
+
+                  <div class="modal-overlay hidden" id="skill-modal">
+                    <div class="modal-card">
+                      <div class="modal-head">
+                        <span class="section-label">Nouvelle compétence</span>
+                        <button class="icon-btn" type="button" onclick="closeSkillModal()">&#x2715;</button>
+                      </div>
+                      <form class="stack-form" onsubmit="submitSkillForm(event)">
+                        <div class="field"><label>Nom</label><input id="skill-name" type="text" required placeholder="Rédaction contrats"></div>
+                        <div class="field"><label>Description</label><input id="skill-desc" type="text" required placeholder="Expert en rédaction de contrats de cession de droits"></div>
+                        <div class="field"><label>Fragment de prompt (instruction pour ARIA)</label><textarea id="skill-prompt" rows="3" required placeholder="Tu es expert en droit musical et rédaction de contrats. Assure-toi de..."></textarea></div>
+                        <div class="form-actions">
+                          <button class="btn-primary" type="submit">Ajouter</button>
+                          <button class="btn-ghost" type="button" onclick="closeSkillModal()">Annuler</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
               </div>
             </section>
           </div>

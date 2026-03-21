@@ -582,7 +582,9 @@ const GROUP_SECTIONS = {
   marketing: ["marketing", "marketing-editor", "social-media"],
   grants: ["grants"],
   claims: ["claims"],
-  finance: ["finance"]
+  finance: ["finance"],
+  crm: ["contacts", "mailing", "invoices"],
+  admin: ["company", "memory"]
 };
 
 const CLAUDE_CHROME_PRODUCT_URL = "https://claude.ai/chrome";
@@ -1691,6 +1693,12 @@ function switchSection(section) {
   });
   updateSidebarActive();
   updateBreadcrumb();
+  // Load data for new modules
+  if (section === "contacts") loadContacts();
+  if (section === "mailing") loadCampaigns();
+  if (section === "invoices") loadInvoices();
+  if (section === "company") loadCompanyProfile();
+  if (section === "memory") loadMemory();
 }
 
 function openModule(key) {
@@ -2535,6 +2543,24 @@ document.addEventListener("click", async (event) => {
       case "export-article":
         exportArticle();
         break;
+      case "open-add-contact":
+        openAddContact();
+        break;
+      case "show-import-contacts":
+        showImportContacts();
+        break;
+      case "open-new-campaign":
+        openNewCampaign();
+        break;
+      case "open-new-invoice":
+        openNewInvoice();
+        break;
+      case "open-add-memory":
+        openAddMemory();
+        break;
+      case "open-add-skill":
+        openAddSkill();
+        break;
       default:
         break;
     }
@@ -2643,6 +2669,473 @@ window.addEventListener("keydown", (event) => {
       id: targetCard.dataset.entityId
     });
   }
+});
+
+// ─── API HELPERS ────────────────────────────────────────────
+async function apiGet(url) {
+  return request(url);
+}
+
+async function apiRequest(method, url, body) {
+  return request(url, { method, body: JSON.stringify(body) });
+}
+
+// ─── CONTACTS ───────────────────────────────────────────────
+async function loadContacts() {
+  const search = document.getElementById("contacts-search")?.value || "";
+  const tag = document.getElementById("contacts-tag-filter")?.value || "";
+  const params = new URLSearchParams({ limit: 100 });
+  if (search) params.set("search", search);
+  if (tag) params.set("tag", tag);
+  try {
+    const data = await apiGet(`/api/contacts?${params}`);
+    renderContactsList(data.contacts || [], data.total || 0);
+  } catch (e) { /* silent */ }
+}
+
+function renderContactsList(contacts, total) {
+  const list = document.getElementById("contacts-list");
+  const count = document.getElementById("contacts-count");
+  if (!list) return;
+  if (count) count.textContent = `${total} contact${total > 1 ? "s" : ""}`;
+  if (!contacts.length) {
+    list.innerHTML = `<p class="empty-state">Aucun contact. Importez un CSV ou ajoutez manuellement.</p>`;
+    return;
+  }
+  list.innerHTML = contacts.map(c => `
+    <div class="contact-row" data-id="${c.id}">
+      <div class="contact-avatar">${(c.first_name[0]||"?")}${(c.last_name[0]||"")}</div>
+      <div class="contact-info">
+        <div class="contact-name">${c.first_name} ${c.last_name}</div>
+        <div class="contact-meta">${c.email || ""}${c.company ? " · " + c.company : ""}${c.role ? " · " + c.role : ""}</div>
+        <div class="contact-tags">${JSON.parse(c.tags||"[]").map(t => `<span class="contact-tag">${t}</span>`).join("")}</div>
+      </div>
+      <div class="contact-actions">
+        ${c.subscribed_newsletter ? '<span class="contact-badge-newsletter">Newsletter</span>' : ""}
+        <button class="icon-btn" title="Éditer" onclick="openEditContact('${c.id}')">&#x270F;</button>
+        <button class="icon-btn" title="Supprimer" onclick="deleteContact('${c.id}')">&#x1F5D1;</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openAddContact() {
+  document.getElementById("cf-id").value = "";
+  document.getElementById("cf-first-name").value = "";
+  document.getElementById("cf-last-name").value = "";
+  document.getElementById("cf-email").value = "";
+  document.getElementById("cf-phone").value = "";
+  document.getElementById("cf-company").value = "";
+  document.getElementById("cf-role").value = "";
+  document.getElementById("cf-tags").value = "";
+  document.getElementById("cf-notes").value = "";
+  document.getElementById("cf-newsletter").checked = true;
+  document.getElementById("contact-modal-title").textContent = "Nouveau contact";
+  document.getElementById("contact-modal").classList.remove("hidden");
+}
+
+async function openEditContact(id) {
+  const c = await apiGet(`/api/contacts/${id}`);
+  if (!c || c.error) return;
+  document.getElementById("cf-id").value = c.id;
+  document.getElementById("cf-first-name").value = c.first_name;
+  document.getElementById("cf-last-name").value = c.last_name;
+  document.getElementById("cf-email").value = c.email;
+  document.getElementById("cf-phone").value = c.phone;
+  document.getElementById("cf-company").value = c.company;
+  document.getElementById("cf-role").value = c.role;
+  document.getElementById("cf-tags").value = JSON.parse(c.tags||"[]").join(", ");
+  document.getElementById("cf-notes").value = c.notes;
+  document.getElementById("cf-newsletter").checked = c.subscribed_newsletter;
+  document.getElementById("contact-modal-title").textContent = "Modifier le contact";
+  document.getElementById("contact-modal").classList.remove("hidden");
+}
+
+function closeContactModal() { document.getElementById("contact-modal").classList.add("hidden"); }
+
+async function submitContactForm(e) {
+  e.preventDefault();
+  const id = document.getElementById("cf-id").value;
+  const tags = document.getElementById("cf-tags").value.split(",").map(t => t.trim()).filter(Boolean);
+  const payload = {
+    firstName: document.getElementById("cf-first-name").value,
+    lastName: document.getElementById("cf-last-name").value,
+    email: document.getElementById("cf-email").value,
+    phone: document.getElementById("cf-phone").value,
+    company: document.getElementById("cf-company").value,
+    role: document.getElementById("cf-role").value,
+    tags,
+    notes: document.getElementById("cf-notes").value,
+    subscribedNewsletter: document.getElementById("cf-newsletter").checked
+  };
+  try {
+    if (id) {
+      await apiRequest("PUT", `/api/contacts/${id}`, payload);
+      showToast("Contact mis à jour.");
+    } else {
+      await apiRequest("POST", "/api/contacts", payload);
+      showToast("Contact ajouté.");
+    }
+    closeContactModal();
+    loadContacts();
+  } catch (err) { showToast(err.message || "Erreur", true); }
+}
+
+async function deleteContact(id) {
+  if (!confirm("Supprimer ce contact ?")) return;
+  await apiRequest("DELETE", `/api/contacts/${id}`, {});
+  loadContacts();
+}
+
+function searchContacts(_val) { clearTimeout(window._csTimer); window._csTimer = setTimeout(loadContacts, 300); }
+function applyContactFilter() { loadContacts(); }
+
+function showImportContacts() { document.getElementById("import-contacts-modal").classList.remove("hidden"); }
+function closeImportModal() { document.getElementById("import-contacts-modal").classList.add("hidden"); }
+
+async function importContactsFromCSV() {
+  const file = document.getElementById("csv-file-input").files[0];
+  if (!file) return;
+  const text = await file.text();
+  const sep = text.includes(";") ? ";" : ",";
+  const lines = text.trim().split("\n");
+  const headers = lines[0].split(sep).map(h => h.trim().toLowerCase().replace(/[^a-z_]/g,""));
+  const rows = lines.slice(1).map(line => {
+    const vals = line.split(sep);
+    const obj = {};
+    headers.forEach((h, i) => { obj[h] = (vals[i]||"").trim().replace(/^"|"$/g,""); });
+    return {
+      firstName: obj.firstname || obj.prenom || obj.first_name || "",
+      lastName: obj.lastname || obj.nom || obj.last_name || "",
+      email: obj.email || obj.mail || "",
+      phone: obj.phone || obj.telephone || obj.tel || "",
+      company: obj.company || obj.societe || obj.organisation || "",
+      role: obj.role || obj.fonction || "",
+      tags: (obj.tags || "").split("|").map(t => t.trim()).filter(Boolean)
+    };
+  }).filter(r => r.email);
+  document.getElementById("csv-preview").textContent = `${rows.length} contacts détectés avec email valide.`;
+  if (!rows.length) return;
+  const result = await apiRequest("POST", "/api/contacts/import", { rows });
+  showToast(`Import : ${result.imported} ajoutés, ${result.skipped} ignorés.`);
+  closeImportModal();
+  loadContacts();
+}
+
+// ─── MAILING ────────────────────────────────────────────────
+async function loadCampaigns() {
+  const data = await apiGet("/api/mailing/campaigns");
+  const list = document.getElementById("campaigns-list");
+  if (!list) return;
+  if (!data.length) { list.innerHTML = `<p class="empty-state">Aucune campagne.</p>`; return; }
+  list.innerHTML = data.map(c => `
+    <div class="contact-row">
+      <div class="contact-info">
+        <div class="contact-name">${c.subject}</div>
+        <div class="contact-meta">${c.status} · ${c.sent_count} envoyés · ${new Date(c.created_at).toLocaleDateString("fr")}</div>
+      </div>
+      <div class="contact-actions">
+        ${c.status === "draft" ? `<button class="btn-ghost" style="font-size:11px" onclick="sendCampaign('${c.id}')">Envoyer</button>` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+function openNewCampaign() { document.getElementById("campaign-modal").classList.remove("hidden"); }
+function closeCampaignModal() { document.getElementById("campaign-modal").classList.add("hidden"); }
+
+async function submitCampaignForm(e) {
+  e.preventDefault();
+  const tags = (document.getElementById("camp-tags").value||"").split(",").map(t=>t.trim()).filter(Boolean);
+  const payload = {
+    subject: document.getElementById("camp-subject").value,
+    bodyHtml: document.getElementById("camp-body").value,
+    fromName: document.getElementById("camp-from-name").value,
+    fromEmail: document.getElementById("camp-from-email").value,
+    targetTags: tags
+  };
+  await apiRequest("POST", "/api/mailing/campaigns", payload);
+  showToast("Campagne sauvegardée.");
+  closeCampaignModal();
+  loadCampaigns();
+}
+
+async function previewCampaignRecipients() {
+  const tags = (document.getElementById("camp-tags").value||"").split(",").map(t=>t.trim()).filter(Boolean);
+  const preview = document.getElementById("camp-recipients-preview");
+  if (!preview) return;
+  const qs = new URLSearchParams({ limit: 1 });
+  if (tags.length) qs.set("tag", tags[0]);
+  const data = await apiGet(`/api/contacts?${qs}`);
+  preview.textContent = `${data.total ?? 0} destinataire(s) correspondant(s).`;
+}
+
+async function sendCampaign(id) {
+  if (!confirm("Envoyer cette campagne à tous les contacts abonnés ?")) return;
+  const r = await apiRequest("POST", `/api/mailing/campaigns/${id}/send`, {});
+  showToast(r.simulated
+    ? `Simulation : ${r.sent} envois. Configurer SMTP dans Société pour l'envoi réel.`
+    : `${r.sent}/${r.total} emails envoyés.`);
+  loadCampaigns();
+}
+
+// ─── FACTURES ───────────────────────────────────────────────
+let invoiceLineCount = 0;
+
+async function loadInvoices() {
+  const data = await apiGet("/api/invoices");
+  const list = document.getElementById("invoices-list");
+  if (!list) return;
+  const rows = Array.isArray(data) ? data : [];
+  if (!rows.length) { list.innerHTML = `<p class="empty-state">Aucune facture.</p>`; return; }
+  const statusColor = { draft:"#a1a1a5", sent:"#2a63a8", paid:"#1a7a5e", overdue:"#c44b30", cancelled:"#6b6b6f" };
+  list.innerHTML = rows.map(inv => `
+    <div class="contact-row">
+      <div class="contact-info">
+        <div class="contact-name">${inv.invoice_number} — ${inv.contact_name||"Sans contact"}</div>
+        <div class="contact-meta">${new Date(inv.issue_date).toLocaleDateString("fr")} · Total : ${Number(inv.total).toFixed(2)} €</div>
+      </div>
+      <div class="contact-actions">
+        <span style="font-size:11px;color:${statusColor[inv.status]||"#a1a1a5"}">${inv.status.toUpperCase()}</span>
+        ${inv.status==="draft"?`<button class="btn-ghost" style="font-size:11px" onclick="markInvoiceSent('${inv.id}')">Marquer envoyée</button>`:""}
+        ${inv.status==="sent"?`<button class="btn-ghost" style="font-size:11px" onclick="markInvoicePaid('${inv.id}')">Marquer payée</button>`:""}
+      </div>
+    </div>
+  `).join("");
+}
+
+function openNewInvoice() {
+  invoiceLineCount = 0;
+  document.getElementById("invoice-lines").innerHTML = "";
+  document.getElementById("inv-notes").value = "";
+  document.getElementById("inv-vat").value = "20";
+  document.getElementById("inv-total-preview").textContent = "0,00 €";
+  const today = new Date().toISOString().split("T")[0];
+  document.getElementById("inv-issue-date").value = today;
+  const due = new Date(); due.setDate(due.getDate() + 30);
+  document.getElementById("inv-due-date").value = due.toISOString().split("T")[0];
+  addInvoiceLine();
+  apiGet("/api/contacts?limit=200").then(data => {
+    const sel = document.getElementById("inv-contact");
+    sel.innerHTML = `<option value="">— Sans contact —</option>` +
+      (data.contacts||[]).map(c => `<option value="${c.id}">${c.first_name} ${c.last_name}${c.company ? " ("+c.company+")" : ""}</option>`).join("");
+  });
+  document.getElementById("invoice-modal").classList.remove("hidden");
+}
+
+function closeInvoiceModal() { document.getElementById("invoice-modal").classList.add("hidden"); }
+
+function addInvoiceLine() {
+  invoiceLineCount++;
+  const i = invoiceLineCount;
+  const lines = document.getElementById("invoice-lines");
+  const div = document.createElement("div");
+  div.id = `inv-line-${i}`;
+  div.style = "display:grid;grid-template-columns:3fr 1fr 1fr auto;gap:6px;align-items:center";
+  div.innerHTML = `
+    <input type="text" placeholder="Description" class="editor-input" id="inv-desc-${i}">
+    <input type="number" placeholder="Qté" class="editor-input" value="1" min="0" step="0.01" id="inv-qty-${i}" oninput="calcInvoiceTotal()">
+    <input type="number" placeholder="PU HT €" class="editor-input" value="0" min="0" step="0.01" id="inv-pu-${i}" oninput="calcInvoiceTotal()">
+    <button type="button" class="icon-btn" onclick="removeInvoiceLine(${i})" title="Supprimer">&#x2715;</button>
+  `;
+  lines.appendChild(div);
+}
+
+function removeInvoiceLine(i) {
+  const el = document.getElementById(`inv-line-${i}`);
+  if (el) el.remove();
+  calcInvoiceTotal();
+}
+
+function calcInvoiceTotal() {
+  let sub = 0;
+  for (let i = 1; i <= invoiceLineCount; i++) {
+    const qty = parseFloat(document.getElementById(`inv-qty-${i}`)?.value) || 0;
+    const pu = parseFloat(document.getElementById(`inv-pu-${i}`)?.value) || 0;
+    sub += qty * pu;
+  }
+  const vat = parseFloat(document.getElementById("inv-vat")?.value) || 0;
+  const total = sub + sub * vat / 100;
+  const el = document.getElementById("inv-total-preview");
+  if (el) el.textContent = total.toLocaleString("fr-FR", { style:"currency", currency:"EUR" });
+}
+
+async function submitInvoiceForm(e) {
+  e.preventDefault();
+  const lines = [];
+  for (let i = 1; i <= invoiceLineCount; i++) {
+    const desc = document.getElementById(`inv-desc-${i}`)?.value;
+    const qty = parseFloat(document.getElementById(`inv-qty-${i}`)?.value) || 0;
+    const pu = parseFloat(document.getElementById(`inv-pu-${i}`)?.value) || 0;
+    if (desc && qty) lines.push({ description: desc, quantity: qty, unit_price: pu });
+  }
+  if (!lines.length) { showToast("Ajouter au moins une ligne.", true); return; }
+  const payload = {
+    contactId: document.getElementById("inv-contact").value,
+    issueDate: document.getElementById("inv-issue-date").value,
+    dueDate: document.getElementById("inv-due-date").value,
+    vatRate: parseFloat(document.getElementById("inv-vat").value) || 20,
+    lines,
+    notes: document.getElementById("inv-notes").value
+  };
+  const r = await apiRequest("POST", "/api/invoices", payload);
+  showToast(`Facture ${r.invoiceNumber} créée — ${Number(r.total).toFixed(2)} € TTC`);
+  closeInvoiceModal();
+  loadInvoices();
+}
+
+async function markInvoiceSent(id) {
+  await apiRequest("PATCH", `/api/invoices/${id}/status`, { status: "sent" });
+  loadInvoices();
+}
+async function markInvoicePaid(id) {
+  await apiRequest("PATCH", `/api/invoices/${id}/status`, { status: "paid" });
+  loadInvoices();
+}
+
+// ─── SOCIÉTÉ ────────────────────────────────────────────────
+async function loadCompanyProfile() {
+  const p = await apiGet("/api/company");
+  const fields = {
+    "cp-name": p.name, "cp-legal-form": p.legal_form, "cp-siret": p.siret,
+    "cp-siren": p.siren, "cp-vat": p.vat_number, "cp-address": p.address,
+    "cp-zip": p.zip_code, "cp-city": p.city, "cp-country": p.country,
+    "cp-email": p.email, "cp-phone": p.phone, "cp-website": p.website, "cp-logo": p.logo_url,
+    "cp-iban": p.bank_iban, "cp-bic": p.bank_bic,
+    "smtp-host": p.smtp?.smtp_host, "smtp-port": p.smtp?.smtp_port,
+    "smtp-user": p.smtp?.smtp_user
+  };
+  Object.entries(fields).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el && val != null) el.value = val;
+  });
+}
+
+async function saveCompanyProfile() {
+  const g = id => document.getElementById(id)?.value || "";
+  const payload = {
+    name: g("cp-name"), legalForm: g("cp-legal-form"), siret: g("cp-siret"),
+    siren: g("cp-siren"), vatNumber: g("cp-vat"), address: g("cp-address"),
+    zipCode: g("cp-zip"), city: g("cp-city"), country: g("cp-country"),
+    email: g("cp-email"), phone: g("cp-phone"), website: g("cp-website"),
+    logoUrl: g("cp-logo"), bankIban: g("cp-iban"), bankBic: g("cp-bic"),
+    smtp: {
+      smtpHost: g("smtp-host"),
+      smtpPort: Number(g("smtp-port")) || 587,
+      smtpUser: g("smtp-user"),
+      smtpPass: g("smtp-pass"),
+      smtpSecure: false
+    }
+  };
+  await apiRequest("POST", "/api/company", payload);
+  showToast("Profil société enregistré.");
+}
+
+// ─── MÉMOIRE ────────────────────────────────────────────────
+async function loadMemory() {
+  const [entries, skills] = await Promise.all([
+    apiGet("/api/memory/entries"),
+    apiGet("/api/memory/skills")
+  ]);
+  renderMemoryList(entries);
+  renderSkillsList(skills);
+}
+
+function renderMemoryList(entries) {
+  const list = document.getElementById("memory-list");
+  if (!list) return;
+  if (!entries.length) { list.innerHTML = `<p class="empty-state">Aucune entrée mémorisée.</p>`; return; }
+  const catColors = { general:"#a1a1a5", artist:"#c49840", finance:"#1a7a5e", legal:"#6b48b8", contact:"#2a63a8", process:"#b04898" };
+  list.innerHTML = entries.map(m => `
+    <div class="contact-row" style="padding:10px 12px">
+      <div class="contact-info">
+        <div style="display:flex;gap:6px;align-items:center">
+          <span style="font-size:10px;font-family:var(--font-mono);color:${catColors[m.category]||"#a1a1a5"};text-transform:uppercase">${m.category}</span>
+          <span class="contact-name" style="font-size:13px">${m.title}</span>
+        </div>
+        <div class="contact-meta" style="font-size:12px;margin-top:2px">${m.content.substring(0,100)}${m.content.length>100?"...":""}</div>
+      </div>
+      <button class="icon-btn" onclick="deleteMemoryEntry('${m.id}')" title="Supprimer">&#x1F5D1;</button>
+    </div>
+  `).join("");
+}
+
+function renderSkillsList(skills) {
+  const list = document.getElementById("skills-list");
+  if (!list) return;
+  if (!skills.length) { list.innerHTML = `<p class="empty-state">Aucune compétence configurée.</p>`; return; }
+  list.innerHTML = skills.map(s => `
+    <div class="contact-row" style="padding:10px 12px">
+      <div class="contact-info">
+        <div style="display:flex;gap:6px;align-items:center">
+          <div class="contact-name" style="font-size:13px">${s.name}</div>
+          ${s.is_active ? '<span style="font-size:10px;color:#1a7a5e">Actif</span>' : '<span style="font-size:10px;color:#a1a1a5">Inactif</span>'}
+        </div>
+        <div class="contact-meta" style="font-size:12px">${s.description}</div>
+      </div>
+      <div style="display:flex;gap:4px">
+        <button class="icon-btn" onclick="toggleSkill('${s.id}',${!s.is_active})" title="${s.is_active?"Désactiver":"Activer"}">${s.is_active?"&#x23F8;":"&#x25B6;"}</button>
+        <button class="icon-btn" onclick="deleteSkill('${s.id}')" title="Supprimer">&#x1F5D1;</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openAddMemory() { document.getElementById("memory-modal").classList.remove("hidden"); }
+function closeMemoryModal() { document.getElementById("memory-modal").classList.add("hidden"); }
+
+async function submitMemoryForm(e) {
+  e.preventDefault();
+  const tags = (document.getElementById("mem-tags").value||"").split(",").map(t=>t.trim()).filter(Boolean);
+  await apiRequest("POST", "/api/memory/entries", {
+    category: document.getElementById("mem-category").value,
+    title: document.getElementById("mem-title").value,
+    content: document.getElementById("mem-content").value,
+    tags
+  });
+  showToast("Mémorisé.");
+  closeMemoryModal();
+  loadMemory();
+}
+
+async function deleteMemoryEntry(id) {
+  await apiRequest("DELETE", `/api/memory/entries/${id}`, {});
+  loadMemory();
+}
+
+function openAddSkill() { document.getElementById("skill-modal").classList.remove("hidden"); }
+function closeSkillModal() { document.getElementById("skill-modal").classList.add("hidden"); }
+
+async function submitSkillForm(e) {
+  e.preventDefault();
+  await apiRequest("POST", "/api/memory/skills", {
+    name: document.getElementById("skill-name").value,
+    description: document.getElementById("skill-desc").value,
+    promptFragment: document.getElementById("skill-prompt").value
+  });
+  showToast("Compétence ajoutée.");
+  closeSkillModal();
+  loadMemory();
+}
+
+async function toggleSkill(id, active) {
+  await apiRequest("PATCH", `/api/memory/skills/${id}`, { isActive: active });
+  loadMemory();
+}
+
+async function deleteSkill(id) {
+  await apiRequest("DELETE", `/api/memory/skills/${id}`, {});
+  loadMemory();
+}
+
+// Fermeture des modales par ESC
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const closers = [
+    closeContactModal, closeImportModal, closeCampaignModal,
+    closeInvoiceModal, closeMemoryModal, closeSkillModal
+  ];
+  closers.forEach(fn => { try { fn(); } catch(_) {} });
 });
 
 bootstrapAuthState().catch((error) => {

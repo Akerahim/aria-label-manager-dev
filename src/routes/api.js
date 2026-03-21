@@ -157,10 +157,15 @@ function buildApiRouter(db, config) {
   });
 
   const settingsSchema = z.object({
-    manager: z.string().min(2).max(120),
-    agentStatus: z.string().min(2).max(120),
-    model: z.string().min(2).max(120),
-    modeBanner: z.string().min(2).max(120)
+    manager: z.string().min(2).max(120).optional(),
+    agentStatus: z.string().min(2).max(120).optional(),
+    model: z.string().min(2).max(120).optional(),
+    modeBanner: z.string().min(2).max(120).optional(),
+    smtpHost: z.string().max(200).optional().or(z.literal("")),
+    smtpPort: z.coerce.number().int().min(1).max(65535).optional(),
+    smtpUser: z.string().max(200).optional().or(z.literal("")),
+    smtpPass: z.string().max(200).optional().or(z.literal("")),
+    smtpSecure: z.boolean().optional()
   });
 
   router.post(
@@ -241,6 +246,23 @@ function buildApiRouter(db, config) {
     asyncHandler(async (req, res) => {
       const payload = settingsSchema.parse(req.body);
       const settings = await updateLabelSettings(db, req.currentUser.id, payload, config.appMode);
+      // Save SMTP settings as individual keys in app_settings
+      const smtpKeys = [
+        ["smtp_host", payload.smtpHost],
+        ["smtp_port", payload.smtpPort !== undefined ? String(payload.smtpPort) : undefined],
+        ["smtp_user", payload.smtpUser],
+        ["smtp_pass", payload.smtpPass],
+        ["smtp_secure", payload.smtpSecure !== undefined ? String(payload.smtpSecure) : undefined]
+      ];
+      for (const [key, val] of smtpKeys) {
+        if (val !== undefined) {
+          await db.query(
+            `INSERT INTO app_settings (key, value, updated_at) VALUES ($1, $2, NOW())
+             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+            [key, val || ""]
+          );
+        }
+      }
       res.json({ ok: true, settings });
     })
   );

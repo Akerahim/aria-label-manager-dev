@@ -163,6 +163,14 @@ async function generateCopilotReply({ db, actorUser, dashboard, locale, section,
   const recommendations = buildRecommendations(section, dashboard, lang);
   const recentContext = history.slice(-4).map((item) => item.content).filter(Boolean).join(" | ");
 
+  // Charger profil société et mémoires
+  const [companyResult, memoriesResult] = await Promise.all([
+    db.query("SELECT * FROM company_profile WHERE id = 1 LIMIT 1"),
+    db.query("SELECT title, content, category FROM memory_entries ORDER BY updated_at DESC LIMIT 20")
+  ]);
+  const company = companyResult.rows[0] || {};
+  const memories = memoriesResult.rows;
+
   let taskCreated = null;
   if (maybeNeedTask(message, lang)) {
     taskCreated = await createTask(db, actorUser.id, {
@@ -202,10 +210,24 @@ async function generateCopilotReply({ db, actorUser, dashboard, locale, section,
     ? `${t.taskCreated} (${taskCreated})`
     : t.taskNotCreated;
 
+  const companyLine = company.name
+    ? (lang === "en"
+      ? `Label company: ${company.name}${company.siret ? " (SIRET: " + company.siret + ")" : ""}.`
+      : `Société label: ${company.name}${company.siret ? " (SIRET: " + company.siret + ")" : ""}.`)
+    : "";
+
+  const memoriesLine = memories.length > 0
+    ? (lang === "en"
+      ? `Memorized context (${memories.length} entries): ${memories.slice(0, 5).map(m => m.title + ": " + m.content.substring(0, 80)).join(" | ")}.`
+      : `Contexte mémorisé (${memories.length} entrées): ${memories.slice(0, 5).map(m => m.title + ": " + m.content.substring(0, 80)).join(" | ")}.`)
+    : "";
+
   return {
     reply: [
       `${t.greetingName} · ${t.summaryTitle}`,
       summary,
+      companyLine,
+      memoriesLine,
       contextLine,
       requestLine,
       historyLine,
