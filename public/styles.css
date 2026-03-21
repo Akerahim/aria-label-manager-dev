@@ -3549,3 +3549,14 @@ button {
   from { opacity: 0; transform: translateY(-50%) translateX(-4px); }
   to   { opacity: 1; transform: translateY(-50%) translateX(0); }
 }
+
+/* Cartes rapports */
+.report-card { transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s; }
+.report-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: var(--shadow); }
+.report-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 12px 0; }
+.report-table th { text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--border); color: var(--text-faint); font-family: var(--font-mono); text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em; }
+.report-table td { padding: 7px 10px; border-bottom: 1px solid var(--border-soft); color: var(--text); }
+.report-table tr:hover td { background: var(--surface-alt); }
+.report-stat { display: inline-flex; flex-direction: column; align-items: center; padding: 12px 20px; background: var(--surface-alt); border-radius: 10px; min-width: 100px; }
+.report-stat-value { font-size: 22px; font-weight: 700; color: var(--gold); }
+.report-stat-label { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px; }

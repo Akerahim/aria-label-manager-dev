@@ -582,7 +582,7 @@ const GROUP_SECTIONS = {
   marketing: ["marketing", "marketing-editor", "social-media", "visuals"],
   grants: ["grants"],
   claims: ["claims"],
-  finance: ["finance"],
+  finance: ["finance", "reports"],
   crm: ["contacts", "mailing", "invoices"],
   admin: ["company", "memory"]
 };
@@ -3182,6 +3182,165 @@ function copySmartUrl() {
   const val = document.getElementById("smart-url-output")?.value;
   if (!val) return;
   navigator.clipboard.writeText(val).then(() => showToast("URL copiée !"));
+}
+
+// ─── RAPPORTS ────────────────────────────────────────────────
+async function generateReport(type) {
+  const output = document.getElementById("report-output");
+  const content = document.getElementById("report-content");
+  const title = document.getElementById("report-title");
+  if (!output || !content) return;
+
+  const titles = { summary: "Rapport global du label", financial: "Rapport financier", catalogue: "Rapport catalogue", activity: "Rapport d'activité" };
+  title.textContent = titles[type] || "Rapport";
+  content.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-faint)">Génération en cours...</div>';
+  output.style.display = "block";
+
+  try {
+    const data = await apiGet(`/api/reports/${type}`);
+    const date = new Date(data.generatedAt).toLocaleString("fr-FR");
+    let html = `<div style="margin-bottom:16px;font-size:11px;color:var(--text-faint)">Généré le ${date}</div>`;
+
+    if (type === "summary") {
+      const totalWorks = data.works.reduce((s, r) => s + Number(r.total), 0);
+      const totalRecordings = data.recordings.reduce((s, r) => s + Number(r.total), 0);
+      const totalContracts = data.contracts.reduce((s, r) => s + Number(r.total), 0);
+      const totalCampaigns = data.campaigns.reduce((s, r) => s + Number(r.total), 0);
+      const totalContacts = Number(data.contacts?.total || 0);
+      const totalTasks = data.tasks.reduce((s, r) => s + Number(r.total), 0);
+      const invoiceRevenue = data.invoices.filter(r => r.status === "paid").reduce((s, r) => s + Number(r.revenue || 0), 0);
+      const grantAwarded = data.grants.filter(r => r.status === "won").reduce((s, r) => s + Number(r.awarded || 0), 0);
+
+      html += `<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px">`;
+      html += `<div class="report-stat"><div class="report-stat-value">${totalWorks}</div><div class="report-stat-label">Œuvres</div></div>`;
+      html += `<div class="report-stat"><div class="report-stat-value">${totalRecordings}</div><div class="report-stat-label">Masters</div></div>`;
+      html += `<div class="report-stat"><div class="report-stat-value">${totalContracts}</div><div class="report-stat-label">Contrats</div></div>`;
+      html += `<div class="report-stat"><div class="report-stat-value">${totalCampaigns}</div><div class="report-stat-label">Campagnes</div></div>`;
+      html += `<div class="report-stat"><div class="report-stat-value">${totalContacts}</div><div class="report-stat-label">Contacts</div></div>`;
+      html += `<div class="report-stat"><div class="report-stat-value">${totalTasks}</div><div class="report-stat-label">Tâches</div></div>`;
+      html += `<div class="report-stat"><div class="report-stat-value">${invoiceRevenue.toFixed(0)}€</div><div class="report-stat-label">Facturé (payé)</div></div>`;
+      html += `<div class="report-stat"><div class="report-stat-value">${grantAwarded.toFixed(0)}€</div><div class="report-stat-label">Subventions</div></div>`;
+      html += `</div>`;
+
+      if (data.works.length) {
+        html += `<h3 style="font-size:13px;margin:16px 0 8px;color:var(--text)">Œuvres par statut</h3>`;
+        html += `<table class="report-table"><tr><th>Statut</th><th>Type</th><th>Nombre</th></tr>`;
+        data.works.forEach(r => { html += `<tr><td>${r.status}</td><td>${r.work_type||""}</td><td>${r.total}</td></tr>`; });
+        html += `</table>`;
+      }
+      if (data.tasks.length) {
+        html += `<h3 style="font-size:13px;margin:16px 0 8px;color:var(--text)">Tâches par statut et priorité</h3>`;
+        html += `<table class="report-table"><tr><th>Statut</th><th>Priorité</th><th>Nombre</th></tr>`;
+        data.tasks.forEach(r => { html += `<tr><td>${r.status}</td><td>${r.priority||""}</td><td>${r.total}</td></tr>`; });
+        html += `</table>`;
+      }
+    }
+
+    else if (type === "financial") {
+      if (data.invoices.length) {
+        const totalInvoices = data.invoices.reduce((s, r) => s + Number(r.total || 0), 0);
+        html += `<h3 style="font-size:13px;margin:8px 0;color:var(--text)">Factures (${data.invoices.length}) — Total: ${totalInvoices.toFixed(2)}€</h3>`;
+        html += `<table class="report-table"><tr><th>N°</th><th>Statut</th><th>Date</th><th>HT</th><th>TVA</th><th>TTC</th></tr>`;
+        data.invoices.forEach(r => {
+          html += `<tr><td>${r.invoice_number||""}</td><td>${r.status}</td><td>${r.issue_date||""}</td><td>${Number(r.subtotal||0).toFixed(2)}€</td><td>${Number(r.vat_amount||0).toFixed(2)}€</td><td>${Number(r.total||0).toFixed(2)}€</td></tr>`;
+        });
+        html += `</table>`;
+      }
+      if (data.grants.length) {
+        html += `<h3 style="font-size:13px;margin:16px 0 8px;color:var(--text)">Subventions</h3>`;
+        html += `<table class="report-table"><tr><th>Nom</th><th>Organisme</th><th>Statut</th><th>Demandé</th><th>Obtenu</th></tr>`;
+        data.grants.forEach(r => {
+          html += `<tr><td>${r.name}</td><td>${r.organization}</td><td>${r.status}</td><td>${Number(r.requested_amount||0).toFixed(0)}€</td><td>${Number(r.awarded_amount||0).toFixed(0)}€</td></tr>`;
+        });
+        html += `</table>`;
+      }
+      if (data.royalties.length) {
+        html += `<h3 style="font-size:13px;margin:16px 0 8px;color:var(--text)">Royalties</h3>`;
+        html += `<table class="report-table"><tr><th>Plateforme</th><th>Territoire</th><th>Période</th><th>Attendu</th><th>Reçu</th><th>Statut</th></tr>`;
+        data.royalties.forEach(r => {
+          html += `<tr><td>${r.platform}</td><td>${r.territory}</td><td>${r.period_start||""} → ${r.period_end||""}</td><td>${Number(r.expected_amount||0).toFixed(2)}€</td><td>${Number(r.received_amount||0).toFixed(2)}€</td><td>${r.status}</td></tr>`;
+        });
+        html += `</table>`;
+      }
+      if (!data.invoices.length && !data.grants.length && !data.royalties.length) {
+        html += `<p style="color:var(--text-faint)">Aucune donnée financière pour le moment. Ajoutez des factures, subventions ou royalties.</p>`;
+      }
+    }
+
+    else if (type === "catalogue") {
+      if (data.works.length) {
+        html += `<h3 style="font-size:13px;margin:8px 0;color:var(--text)">Œuvres (${data.works.length})</h3>`;
+        html += `<table class="report-table"><tr><th>Titre</th><th>Artiste</th><th>Type</th><th>Statut</th><th>Société</th><th>ISWC</th><th>Part édition</th></tr>`;
+        data.works.forEach(r => {
+          html += `<tr><td>${r.title}</td><td>${r.artist_name}</td><td>${r.work_type}</td><td>${r.status}</td><td>${r.society||""}</td><td>${r.iswc||""}</td><td>${r.publishing_share||0}%</td></tr>`;
+        });
+        html += `</table>`;
+      }
+      if (data.recordings.length) {
+        html += `<h3 style="font-size:13px;margin:16px 0 8px;color:var(--text)">Masters (${data.recordings.length})</h3>`;
+        html += `<table class="report-table"><tr><th>Titre</th><th>ISRC</th><th>Type</th><th>Label</th><th>Distributeur</th></tr>`;
+        data.recordings.forEach(r => {
+          html += `<tr><td>${r.title}</td><td>${r.isrc||""}</td><td>${r.recording_type}</td><td>${r.label_name||""}</td><td>${r.distributor||""}</td></tr>`;
+        });
+        html += `</table>`;
+      }
+      if (!data.works.length && !data.recordings.length) {
+        html += `<p style="color:var(--text-faint)">Le catalogue est vide. Ajoutez des œuvres et masters.</p>`;
+      }
+    }
+
+    else if (type === "activity") {
+      if (data.recentWorks.length) {
+        html += `<h3 style="font-size:13px;margin:8px 0;color:var(--text)">Dernières œuvres</h3>`;
+        html += `<table class="report-table"><tr><th>Titre</th><th>Artiste</th><th>Statut</th><th>Date</th></tr>`;
+        data.recentWorks.forEach(r => { html += `<tr><td>${r.title}</td><td>${r.artist_name}</td><td>${r.status}</td><td>${r.created_at ? new Date(r.created_at).toLocaleDateString("fr-FR") : ""}</td></tr>`; });
+        html += `</table>`;
+      }
+      if (data.recentTasks.length) {
+        html += `<h3 style="font-size:13px;margin:16px 0 8px;color:var(--text)">Dernières tâches</h3>`;
+        html += `<table class="report-table"><tr><th>Titre</th><th>Catégorie</th><th>Priorité</th><th>Statut</th><th>Échéance</th></tr>`;
+        data.recentTasks.forEach(r => { html += `<tr><td>${r.title}</td><td>${r.category}</td><td>${r.priority}</td><td>${r.status}</td><td>${r.due_date||""}</td></tr>`; });
+        html += `</table>`;
+      }
+      if (data.recentContracts.length) {
+        html += `<h3 style="font-size:13px;margin:16px 0 8px;color:var(--text)">Derniers contrats</h3>`;
+        html += `<table class="report-table"><tr><th>Titre</th><th>Artiste</th><th>Type</th><th>Statut</th></tr>`;
+        data.recentContracts.forEach(r => { html += `<tr><td>${r.title}</td><td>${r.artist_name}</td><td>${r.contract_type}</td><td>${r.status}</td></tr>`; });
+        html += `</table>`;
+      }
+      if (!data.recentWorks.length && !data.recentTasks.length && !data.recentContracts.length) {
+        html += `<p style="color:var(--text-faint)">Aucune activité récente. Commencez à créer du contenu.</p>`;
+      }
+    }
+
+    content.innerHTML = html;
+  } catch(e) {
+    content.innerHTML = `<div style="color:var(--red);padding:20px">Erreur lors de la génération : ${e.message}</div>`;
+  }
+}
+
+function exportReportCSV() {
+  const table = document.querySelector("#report-content .report-table");
+  if (!table) { showToast("Aucune donnée à exporter.", true); return; }
+  const rows = Array.from(table.querySelectorAll("tr"));
+  const csv = rows.map(row =>
+    Array.from(row.querySelectorAll("th, td")).map(cell => `"${cell.textContent.replace(/"/g, '""')}"`).join(";")
+  ).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `rapport_aria_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  URL.revokeObjectURL(url);
+  showToast("CSV exporté !");
+}
+
+function printReport() {
+  const content = document.getElementById("report-content");
+  if (!content) return;
+  const win = window.open("", "_blank");
+  win.document.write(`<html><head><title>Rapport ARIA</title><style>body{font-family:system-ui;padding:30px;color:#1a1612}table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}th{text-align:left;padding:8px;border-bottom:2px solid #e4ddd2;font-size:10px;text-transform:uppercase;color:#5c4f3e}td{padding:6px 8px;border-bottom:1px solid #ede8df}h3{margin:16px 0 6px;font-size:14px}.report-stat{display:inline-flex;flex-direction:column;align-items:center;padding:12px 20px;background:#f8f5ef;border-radius:10px;margin:4px}.report-stat-value{font-size:22px;font-weight:700;color:#8b5e00}.report-stat-label{font-size:10px;color:#5c4f3e;text-transform:uppercase}</style></head><body><h1 style="color:#8b5e00">ARIA Label Manager — Rapport</h1>${content.innerHTML}</body></html>`);
+  win.document.close();
+  win.print();
 }
 
 // Fermeture des modales par ESC

@@ -229,6 +229,10 @@
               Finance &amp; Subventions <span class="nav-grp-chevron">▾</span>
             </button>
             <div class="nav-grp-body">
+              <button class="side-item" type="button" data-action="nav-section" data-section="reports" id="nav-btn-reports" data-tip="Générer des rapports détaillés sur votre label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+                <span class="side-label">Rapports</span>
+              </button>
               <button class="side-item" type="button" data-action="nav-section" data-section="grants" id="nav-btn-grants" data-tip="Rechercher des subventions (CNM, ADAMI, etc.)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
                 <span class="side-label">Subventions</span>
@@ -575,6 +579,44 @@
                 </div>
               </div>
             </section>
+
+<section class="section detail-section hidden" id="reports-section">
+  <div class="section-header">
+    <div class="section-label">Centre de rapports</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:8px">
+    <div class="card report-card" onclick="generateReport('summary')" style="padding:20px;cursor:pointer">
+      <div style="font-size:20px;margin-bottom:8px">📊</div>
+      <div style="font-weight:600;font-size:14px;color:var(--text);margin-bottom:4px">Rapport global</div>
+      <div style="font-size:12px;color:var(--text-soft)">Vue d'ensemble du label : œuvres, contrats, campagnes, finances, contacts.</div>
+    </div>
+    <div class="card report-card" onclick="generateReport('financial')" style="padding:20px;cursor:pointer">
+      <div style="font-size:20px;margin-bottom:8px">💰</div>
+      <div style="font-weight:600;font-size:14px;color:var(--text);margin-bottom:4px">Rapport financier</div>
+      <div style="font-size:12px;color:var(--text-soft)">Factures, subventions, royalties, revenus par plateforme et territoire.</div>
+    </div>
+    <div class="card report-card" onclick="generateReport('catalogue')" style="padding:20px;cursor:pointer">
+      <div style="font-size:20px;margin-bottom:8px">🎵</div>
+      <div style="font-weight:600;font-size:14px;color:var(--text);margin-bottom:4px">Rapport catalogue</div>
+      <div style="font-size:12px;color:var(--text-soft)">Liste complète des œuvres, masters, ISRC, ISWC, sociétés de gestion.</div>
+    </div>
+    <div class="card report-card" onclick="generateReport('activity')" style="padding:20px;cursor:pointer">
+      <div style="font-size:20px;margin-bottom:8px">📋</div>
+      <div style="font-weight:600;font-size:14px;color:var(--text);margin-bottom:4px">Rapport d'activité</div>
+      <div style="font-size:12px;color:var(--text-soft)">Dernières actions : œuvres ajoutées, tâches, contrats, campagnes.</div>
+    </div>
+  </div>
+  <div id="report-output" style="margin-top:24px;display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="section-label" id="report-title">Rapport</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-ghost" onclick="exportReportCSV()">📥 Exporter CSV</button>
+        <button class="btn-ghost" onclick="printReport()">🖨️ Imprimer</button>
+      </div>
+    </div>
+    <div id="report-content" class="card" style="padding:24px;font-size:13px;line-height:1.7"></div>
+  </div>
+</section>
 
             <section class="section detail-section hidden" id="marketing-editor-section">
               <div class="section-header">

@@ -14,6 +14,7 @@ const { buildMemoryRouter } = require("./routes/memory");
 const { buildContactsRouter } = require("./routes/contacts");
 const { buildMailingRouter } = require("./routes/mailing");
 const { buildInvoicesRouter } = require("./routes/invoices");
+const { buildReportsRouter } = require("./routes/reports");
 
 function createApp(db, config) {
   const app = express();
@@ -88,6 +89,7 @@ function createApp(db, config) {
   app.use("/api/contacts", buildContactsRouter(db));
   app.use("/api/mailing", buildMailingRouter(db));
   app.use("/api/invoices", buildInvoicesRouter(db));
+  app.use("/api/reports", buildReportsRouter(db));
   app.use("/api", buildApiRouter(db, config));
   app.use(express.static(path.join(config.projectRoot, "public")));
 
