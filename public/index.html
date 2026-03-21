@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark" data-lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARIA — Label Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <div class="chrome-toast" id="chrome-toast" style="display:none">
+      <span class="chrome-toast-icon">✦</span>
+      <span id="chrome-toast-text"></span>
+    </div>
+    <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true">
+      <div class="tooltip-title" id="tooltip-title"></div>
+      <div class="tooltip-body" id="tooltip-body"></div>
+    </div>
+
+    <section class="auth-shell" id="auth-shell">
+      <div class="auth-brand">
+        <p class="eyebrow" data-i18n="auth.brandEyebrow"></p>
+        <h1 data-i18n="auth.brandTitle"></h1>
+        <p class="auth-copy" data-i18n="auth.brandCopy"></p>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-controls">
+          <button class="theme-btn" type="button" data-action="toggle-theme" data-help-key="controls.theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            </svg>
+          </button>
+          <div class="lang-selector">
+            <button class="lang-btn" type="button" data-action="toggle-locale-menu" data-help-key="controls.locale">
+              <span class="lang-flag" id="locale-flag">🇫🇷</span>
+              <span class="lang-code" id="locale-code">FR</span>
+              <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="2 3.5 5 6.5 8 3.5"></polyline>
+              </svg>
+            </button>
+            <div class="lang-menu">
+              <button class="lang-option" type="button" data-action="set-locale" data-locale="fr">
+                <span>🇫🇷</span>
+                <span>Français</span>
+                <span class="lang-meta">FR</span>
+              </button>
+              <button class="lang-option" type="button" data-action="set-locale" data-locale="en">
+                <span>🇬🇧</span>
+                <span>English</span>
+                <span class="lang-meta">EN</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" type="button" data-auth-tab="login" data-i18n="auth.tabs.login"></button>
+          <button class="auth-tab" type="button" data-auth-tab="bootstrap" data-i18n="auth.tabs.bootstrap"></button>
+        </div>
+
+        <div class="auth-panel" id="login-panel">
+          <div class="section-label" data-i18n="auth.loginTitle"></div>
+          <form id="login-form" class="stack-form">
+            <div class="field">
+              <label for="login-email" data-i18n="auth.email"></label>
+              <input id="login-email" name="email" type="email" required />
+            </div>
+            <div class="field">
+              <label for="login-password" data-i18n="auth.password"></label>
+              <input id="login-password" name="password" type="password" minlength="8" required />
+            </div>
+            <button class="btn-primary" type="submit" data-i18n="auth.loginAction"></button>
+          </form>
+          <div class="demo-credentials" id="demo-credentials"></div>
+          <div class="demo-bypass-zone" id="demo-bypass-zone" style="display:none">
+            <div class="demo-divider">ou</div>
+            <button class="btn-primary demo-bypass-btn" type="button" data-action="bypass-login">
+              ⚡ Accès démo instantané (sans code)
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-panel hidden" id="bootstrap-panel">
+          <div class="section-label" data-i18n="auth.bootstrapTitle"></div>
+          <form id="bootstrap-form" class="stack-form">
+            <div class="field">
+              <label for="bootstrap-name" data-i18n="auth.fullName"></label>
+              <input id="bootstrap-name" name="fullName" type="text" required />
+            </div>
+            <div class="field">
+              <label for="bootstrap-email" data-i18n="auth.email"></label>
+              <input id="bootstrap-email" name="email" type="email" required />
+            </div>
+            <div class="field">
+              <label for="bootstrap-password" data-i18n="auth.password"></label>
+              <input id="bootstrap-password" name="password" type="password" minlength="8" required />
+            </div>
+            <button class="btn-primary" type="submit" data-i18n="auth.bootstrapAction"></button>
+          </form>
+          <p class="form-helper" data-i18n="auth.bootstrapHelp"></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="app hidden" id="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+          <button class="side-logo" type="button" data-action="nav-section" data-section="dashboard">
+            <span class="logo-ring"></span>
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 4 L28 10 L28 22 L16 28 L4 22 L4 10 Z" stroke="currentColor" stroke-width="1.2"></path><path d="M16 10 L22 13 L22 19 L16 22 L10 19 L10 13 Z" stroke="currentColor" stroke-width="1"></path><circle cx="16" cy="16" r="2" fill="currentColor"></circle></svg>
+          </button>
+          <span class="sidebar-brand">ARIA</span>
+          <button class="sidebar-toggle-btn" type="button" data-action="toggle-sidebar" title="Réduire le menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="18" rx="1"></rect><line x1="14" y1="9" x2="21" y2="9"></line><line x1="14" y1="15" x2="21" y2="15"></line></svg>
+          </button>
+        </div>
+
+        <nav class="side-nav" id="sidebar-nav">
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="dashboard" id="nav-btn-dashboard" title="Dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+            <span class="side-label">Dashboard</span>
+          </button>
+
+          <div class="side-group-label">Catalogue</div>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="works" id="nav-btn-works" title="Oeuvres">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            <span class="side-label">Oeuvres</span>
+          </button>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="recordings" id="nav-btn-recordings" title="Masters">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="3" x2="12" y2="6"></line></svg>
+            <span class="side-label">Masters</span>
+          </button>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="tasks" id="nav-btn-tasks" title="Tâches">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            <span class="side-label">Tâches</span>
+          </button>
+
+          <div class="side-group-label">Droits &amp; Contrats</div>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="contracts" id="nav-btn-contracts" title="Contrats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span class="side-label">Contrats</span>
+          </button>
+
+          <div class="side-group-label">Marketing</div>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="marketing" id="nav-btn-marketing" title="Campagnes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+            <span class="side-label">Campagnes</span>
+          </button>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="marketing-editor" id="nav-btn-marketing-editor" title="Éditeur articles">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+            <span class="side-label">Éditeur articles</span>
+          </button>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="social-media" id="nav-btn-social-media" title="Réseaux sociaux">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            <span class="side-label">Réseaux sociaux</span>
+          </button>
+
+          <div class="side-group-label">Finance &amp; Subventions</div>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="grants" id="nav-btn-grants" title="Subventions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            <span class="side-label">Subventions</span>
+          </button>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="claims" id="nav-btn-claims" title="Claims">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span class="side-label">Claims</span>
+          </button>
+
+          <button class="side-item" type="button" data-action="nav-section" data-section="finance" id="nav-btn-finance" title="Finance">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"></path><path d="M7 14l4-4 3 3 5-7"></path></svg>
+            <span class="side-label">Finance</span>
+          </button>
+
+        </nav>
+
+        <div class="side-foot">
+          <button class="side-item" type="button" data-action="toggle-copilot" id="copilot-side-btn" title="ARIA Copilote">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span class="side-label">ARIA Copilote</span>
+          </button>
+
+          <button class="side-item" type="button" data-action="open-module" data-module="settings" title="Paramètres">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <span class="side-label">Paramètres</span>
+          </button>
+
+          <button class="side-item side-logout" type="button" data-action="logout" title="Déconnexion">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <span class="side-label">Déconnexion</span>
+          </button>
+
+          <div class="side-user-row">
+            <div class="avatar" id="avatar">AR</div>
+            <span class="side-label side-user-info" id="sidebar-user-info"></span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-breadcrumb" id="topbar-breadcrumb"></div>
+          <div class="topbar-right">
+            <div class="pill" data-help-key="topbar.agentStatus">
+              <span class="dot-live"></span>
+              <span id="status-pill-text"></span>
+            </div>
+            <div class="chrome-indicator" id="chrome-indicator" style="display:none">
+              <span class="chrome-dot"></span>
+              <span id="chrome-indicator-text">Claude actif</span>
+            </div>
+            <div class="ctrl-bar">
+              <button class="theme-btn" type="button" data-action="toggle-theme" data-help-key="controls.theme">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg>
+              </button>
+              <div class="lang-selector">
+                <button class="lang-btn" type="button" data-action="toggle-locale-menu" data-help-key="controls.locale">
+                  <span class="lang-flag" id="locale-flag-app">🇫🇷</span>
+                  <span class="lang-code" id="locale-code-app">FR</span>
+                  <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="2 3.5 5 6.5 8 3.5"></polyline></svg>
+                </button>
+                <div class="lang-menu">
+                  <button class="lang-option" type="button" data-action="set-locale" data-locale="fr"><span>🇫🇷</span><span>Français</span><span class="lang-meta">FR</span></button>
+                  <button class="lang-option" type="button" data-action="set-locale" data-locale="en"><span>🇬🇧</span><span>English</span><span class="lang-meta">EN</span></button>
+                </div>
+              </div>
+              <button class="icon-btn" type="button" data-action="reload" data-help-key="controls.refresh">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 10-3.2 6.9"></path><path d="M21 3v9h-9"></path></svg>
+              </button>
+              <button class="icon-btn" type="button" data-action="show-health" data-help-key="controls.health">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="tabs hidden" id="section-tabs"></div>
+
+        <div class="content">
+          <div class="left-column">
+            <section class="hero-card">
+              <div>
+                <p class="eyebrow" data-i18n="hero.eyebrow"></p>
+                <h2 id="hero-title"></h2>
+                <p class="hero-copy" id="hero-copy"></p>
+              </div>
+              <div class="hero-actions">
+                <button class="btn-primary" type="button" data-action="open-module" data-module="work" data-help-key="modules.work.primaryAction" data-i18n="hero.primaryAction"></button>
+                <button class="btn-ghost" type="button" data-action="open-module" data-module="task" data-help-key="modules.task.primaryAction" data-i18n="hero.secondaryAction"></button>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-label" data-i18n="sections.kpis"></div>
+              <div class="kpi-grid" id="kpi-row"></div>
+            </section>
+
+            <section class="section">
+              <div class="section-label" data-i18n="sections.modules"></div>
+              <div class="module-grid" id="modules-grid"></div>
+            </section>
+
+            <section class="section">
+              <div class="section-label" data-i18n="sections.agentic"></div>
+              <div id="agentic-companion"></div>
+            </section>
+
+            <section class="section detail-section" id="dashboard-section">
+              <div class="section-label" data-i18n="sections.dashboard.title"></div>
+              <div class="summary-grid" id="summary-stack"></div>
+            </section>
+
+            <section class="section detail-section hidden" id="works-section">
+              <div class="section-header">
+                <div class="section-label" data-i18n="sections.works.title"></div>
+                <button class="btn-ghost" type="button" data-action="open-module" data-module="work" data-i18n="actions.add"></button>
+              </div>
+              <div class="data-list" id="works-list"></div>
+            </section>
+
+            <section class="section detail-section hidden" id="recordings-section">
+              <div class="section-header">
+                <div class="section-label" data-i18n="sections.recordings.title"></div>
+                <button class="btn-ghost" type="button" data-action="open-module" data-module="recording" data-i18n="actions.add"></button>
+              </div>
+              <div class="data-list" id="recordings-list"></div>
+            </section>
+
+            <section class="section detail-section hidden" id="tasks-section">
+              <div class="section-header">
+                <div class="section-label" data-i18n="sections.tasks.title"></div>
+                <button class="btn-ghost" type="button" data-action="open-module" data-module="task" data-i18n="actions.create"></button>
+              </div>
+              <div class="data-list" id="tasks-list"></div>
+            </section>
+
+            <section class="section detail-section hidden" id="contracts-section">
+              <div class="section-header">
+                <div class="section-label" data-i18n="sections.contracts.title"></div>
+                <button class="btn-ghost" type="button" data-action="open-module" data-module="contract" data-i18n="actions.create"></button>
+              </div>
+              <div class="data-list" id="contracts-list"></div>
+            </section>
+
+            <section class="section detail-section hidden" id="marketing-section">
+              <div class="section-header">
+                <div class="section-label" data-i18n="sections.marketing.title"></div>
+                <button class="btn-ghost" type="button" data-action="open-module" data-module="campaign" data-i18n="actions.plan"></button>
+              </div>
+              <div class="data-list" id="campaigns-list"></div>
+            </section>
+
+            <section class="section detail-section hidden" id="grants-section">
+              <div class="section-header">
+                <div class="section-label" data-i18n="sections.grants.title"></div>
+                <button class="btn-ghost" type="button" data-action="open-module" data-module="grant" data-i18n="actions.add"></button>
+              </div>
+              <div class="data-list" id="grants-list"></div>
+            </section>
+
+            <section class="section detail-section hidden" id="claims-section">
+              <div class="section-header">
+                <div class="section-label" data-i18n="sections.claims.title"></div>
+                <button class="btn-ghost" type="button" data-action="open-module" data-module="claim" data-i18n="actions.create"></button>
+              </div>
+              <div class="data-list" id="claims-list"></div>
+            </section>
+
+            <section class="section detail-section hidden" id="finance-section">
+              <div class="section-header">
+                <div class="section-label" data-i18n="sections.finance.title"></div>
+                <button class="btn-ghost" type="button" data-action="open-module" data-module="finance" data-i18n="actions.add"></button>
+              </div>
+              <div class="data-list" id="finance-list"></div>
+            </section>
+
+            <section class="section detail-section hidden" id="marketing-editor-section">
+              <div class="section-header">
+                <div class="section-label">Éditeur d'articles &amp; newsletters</div>
+                <button class="btn-ghost" type="button" data-action="generate-article">✦ Générer avec ARIA</button>
+              </div>
+              <div class="marketing-editor-wrap">
+                <div class="editor-toolbar">
+                  <select id="editor-article-type" class="editor-select">
+                    <option value="article">Article de blog</option>
+                    <option value="newsletter">Newsletter</option>
+                    <option value="press">Communiqué de presse</option>
+                    <option value="bio">Biographie artiste</option>
+                  </select>
+                  <input id="editor-topic" type="text" class="editor-input" placeholder="Sujet ou titre de l'article..." />
+                  <button class="btn-primary" type="button" data-action="generate-article">Générer</button>
+                </div>
+                <div class="editor-body">
+                  <textarea id="article-editor" class="article-editor" placeholder="Votre article apparaîtra ici. Vous pouvez aussi écrire directement..."></textarea>
+                </div>
+                <div class="editor-actions">
+                  <button class="btn-ghost" type="button" data-action="copy-article">Copier</button>
+                  <button class="btn-ghost" type="button" data-action="export-article">Exporter (.txt)</button>
+                  <label class="btn-ghost editor-upload-label">
+                    📎 Ajouter média
+                    <input type="file" id="media-upload" accept="image/*,video/*" style="display:none">
+                  </label>
+                </div>
+                <div id="media-preview-row" class="media-preview-row"></div>
+              </div>
+            </section>
+
+            <section class="section detail-section hidden" id="social-media-section">
+              <div class="section-header">
+                <div class="section-label">Réseaux sociaux — Génération automatique</div>
+                <button class="btn-ghost" type="button" data-action="generate-social-all">✦ Générer tous les formats</button>
+              </div>
+              <div class="social-config">
+                <input id="social-topic" type="text" class="editor-input" placeholder="Sujet, artiste, sortie ou événement..." style="flex:1" />
+                <div class="social-platforms">
+                  <label class="social-check"><input type="checkbox" value="instagram" checked> Instagram</label>
+                  <label class="social-check"><input type="checkbox" value="twitter" checked> X / Twitter</label>
+                  <label class="social-check"><input type="checkbox" value="facebook" checked> Facebook</label>
+                  <label class="social-check"><input type="checkbox" value="linkedin"> LinkedIn</label>
+                  <label class="social-check"><input type="checkbox" value="tiktok"> TikTok</label>
+                </div>
+                <button class="btn-primary" type="button" data-action="generate-social-all">Générer</button>
+              </div>
+              <div id="social-posts-grid" class="social-posts-grid">
+                <div class="social-empty">Entrez un sujet et cliquez Générer pour créer vos posts.</div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="copilot-panel">
+            <div class="copilot-header">
+              <div class="copilot-avatar">A</div>
+              <div class="copilot-header-text">
+                <strong>ARIA</strong>
+                <span id="copilot-subtitle"></span>
+              </div>
+              <button class="icon-btn mini" type="button" data-action="clear-copilot" data-help-key="copilot.clear">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14H6L5 6"></path>
+                  <path d="M10 11v6M14 11v6M9 6V4h6v2"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="copilot-context hidden" id="copilot-context"></div>
+            <div class="copilot-messages" id="copilot-messages"></div>
+            <div class="copilot-quick" id="copilot-quick"></div>
+            <div class="copilot-footer">
+              <div class="copilot-mode-bar">
+                <div class="copilot-plus-wrap">
+                  <button class="copilot-plus-btn" type="button" data-action="toggle-copilot-menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  </button>
+                  <div class="copilot-menu" id="copilot-menu" style="display:none">
+                    <button class="copilot-menu-item" type="button" data-action="set-copilot-mode" data-mode="standard">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                      Standard
+                    </button>
+                    <button class="copilot-menu-item" type="button" data-action="set-copilot-mode" data-mode="search">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                      Recherche web
+                    </button>
+                    <button class="copilot-menu-item" type="button" data-action="set-copilot-mode" data-mode="deep">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                      Recherche approfondie
+                    </button>
+                    <button class="copilot-menu-item" type="button" data-action="set-copilot-mode" data-mode="generate-article">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                      Générer un article
+                    </button>
+                    <button class="copilot-menu-item" type="button" data-action="set-copilot-mode" data-mode="social">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                      Post réseaux sociaux
+                    </button>
+                  </div>
+                </div>
+                <span class="copilot-mode-badge" id="copilot-mode-badge">Standard</span>
+              </div>
+              <textarea id="copilot-input" class="copilot-input" rows="1" placeholder="Ecrivez a ARIA..."></textarea>
+              <button class="copilot-send" type="button" data-action="send-copilot" data-help-key="copilot.send">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" type="button" data-action="close-modal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <div class="modal-icon" id="modal-icon"></div>
+        <h2 id="modal-title"></h2>
+        <p id="modal-desc"></p>
+        <div class="modal-features" id="modal-features"></div>
+        <form class="module-form" id="module-form"></form>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="/i18n.js" defer></script>
+    <script src="/help.js" defer></script>
+    <script src="/app.js" defer></script>
+  </body>
+  </html>

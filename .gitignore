@@ -1,0 +1,32 @@
+# Dépendances
+node_modules/
+.npm
+
+# Variables d'environnement (NE JAMAIS committer)
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# Données locales / sessions
+data/*.db
+data/*.sqlite
+
+# Editeurs
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# Build
+dist/
+build/

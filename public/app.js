@@ -1,0 +1,2650 @@
+const MODULES = {
+  work: {
+    title: { fr: "Nouvelle oeuvre", en: "New work" },
+    color: "#A67C2E",
+    desc: {
+      fr: "Creer une oeuvre publishing avec etat metier, organisme cible, reference de soumission et pieces jointes.",
+      en: "Create a publishing work with workflow state, target society, submission reference, and attachments."
+    },
+    features: {
+      fr: [
+        "Etats: draft, review, submitted, accepted, rejected",
+        "Separation publishing / master",
+        "Support SACEM, SACD, SCPP, SPPF",
+        "Creation automatique de taches de validation"
+      ],
+      en: [
+        "States: draft, review, submitted, accepted, rejected",
+        "Publishing / master separation",
+        "SACEM, SACD, SCPP, SPPF support",
+        "Automatic validation task creation"
+      ]
+    },
+    endpoint: "/api/works",
+    submitLabel: { fr: "Creer l'oeuvre", en: "Create work" },
+    fields: [
+      { name: "title", labelKey: "forms.work.title", type: "text", required: true },
+      { name: "artistName", labelKey: "forms.work.artistName", type: "text", required: true },
+      { name: "workType", labelKey: "forms.work.workType", type: "select", required: true, options: ["musical", "audiovisual"] },
+      { name: "status", labelKey: "forms.work.status", type: "select", required: true, options: ["draft", "review", "submitted", "accepted", "rejected"] },
+      { name: "society", labelKey: "forms.work.society", type: "select", required: true, options: ["SACEM", "SACD", "SCPP", "SPPF"] },
+      { name: "societyReference", labelKey: "forms.work.societyReference", type: "text" },
+      { name: "iswc", labelKey: "forms.work.iswc", type: "text" },
+      { name: "releaseDate", labelKey: "forms.work.releaseDate", type: "date" },
+      { name: "publishingShare", labelKey: "forms.work.publishingShare", type: "number", required: true, attributes: { min: 0, max: 100, step: 0.01 } },
+      { name: "attachmentUrl", labelKey: "forms.work.attachmentUrl", type: "url" },
+      { name: "attachmentName", labelKey: "forms.work.attachmentName", type: "text" },
+      { name: "notes", labelKey: "forms.common.notes", type: "textarea", full: true }
+    ]
+  },
+  recording: {
+    title: { fr: "Nouvel enregistrement", en: "New recording" },
+    color: "#B04898",
+    desc: {
+      fr: "Creer un master distinct de l'oeuvre, avec ISRC, version, distributeur et lien au catalogue publishing.",
+      en: "Create a master distinct from the work, with ISRC, version, distributor, and publishing link."
+    },
+    features: {
+      fr: [
+        "Lien optionnel vers une oeuvre",
+        "ISRC et versioning",
+        "Typologie master/live/remix/acoustic"
+      ],
+      en: [
+        "Optional link to a work",
+        "ISRC and versioning",
+        "master/live/remix/acoustic types"
+      ]
+    },
+    endpoint: "/api/recordings",
+    submitLabel: { fr: "Creer le master", en: "Create recording" },
+    fields: [
+      { name: "workId", labelKey: "forms.recording.workId", type: "dynamic-select", optionSource: "works", emptyLabelKey: "forms.dynamic.noneWork" },
+      { name: "title", labelKey: "forms.recording.title", type: "text", required: true },
+      { name: "versionName", labelKey: "forms.recording.versionName", type: "text" },
+      { name: "isrc", labelKey: "forms.recording.isrc", type: "text" },
+      { name: "recordingType", labelKey: "forms.recording.recordingType", type: "select", required: true, options: ["master", "live", "remix", "acoustic"] },
+      { name: "releaseDate", labelKey: "forms.recording.releaseDate", type: "date" },
+      { name: "labelName", labelKey: "forms.recording.labelName", type: "text" },
+      { name: "distributor", labelKey: "forms.recording.distributor", type: "text" },
+      { name: "notes", labelKey: "forms.common.notes", type: "textarea", full: true }
+    ]
+  },
+  task: {
+    title: { fr: "Nouvelle tache agentique", en: "New agent task" },
+    color: "#6B48B8",
+    desc: {
+      fr: "Creer une tache actionnable reliee au catalogue, a un contrat, a une aide ou a un claim.",
+      en: "Create an actionable task linked to catalog, contract, grant, or claim work."
+    },
+    features: {
+      fr: [
+        "Priorites et echeances",
+        "Source manuelle ou agent",
+        "Rattachement a une entite metier"
+      ],
+      en: [
+        "Priorities and deadlines",
+        "Manual or agent source",
+        "Linked to a business entity"
+      ]
+    },
+    endpoint: "/api/tasks",
+    submitLabel: { fr: "Creer la tache", en: "Create task" },
+    fields: [
+      { name: "title", labelKey: "forms.task.title", type: "text", required: true },
+      { name: "category", labelKey: "forms.task.category", type: "select", required: true, options: ["catalogue", "contract", "marketing", "grant", "claim", "finance", "ops"] },
+      { name: "priority", labelKey: "forms.task.priority", type: "select", required: true, options: ["low", "medium", "high", "urgent"] },
+      { name: "status", labelKey: "forms.task.status", type: "select", required: true, options: ["open", "in_progress", "done", "blocked"] },
+      { name: "dueDate", labelKey: "forms.task.dueDate", type: "date" },
+      { name: "relatedType", labelKey: "forms.task.relatedType", type: "text" },
+      { name: "relatedId", labelKey: "forms.task.relatedId", type: "text" },
+      { name: "source", labelKey: "forms.task.source", type: "select", required: true, options: ["manual", "agent"] },
+      { name: "recommendation", labelKey: "forms.task.recommendation", type: "textarea", full: true }
+    ]
+  },
+  contract: {
+    title: { fr: "Nouveau contrat", en: "New contract" },
+    color: "#1A7A5E",
+    desc: {
+      fr: "Creer un contrat avec type, template versionne, statut de signature et resume des droits.",
+      en: "Create a contract with type, versioned template, signature status, and rights summary."
+    },
+    features: {
+      fr: [
+        "Statuts de negociation et signature",
+        "Template et version",
+        "Tache de suivi generee automatiquement"
+      ],
+      en: [
+        "Negotiation and signature states",
+        "Template and version",
+        "Automatic follow-up task"
+      ]
+    },
+    endpoint: "/api/contracts",
+    submitLabel: { fr: "Creer le contrat", en: "Create contract" },
+    fields: [
+      { name: "title", labelKey: "forms.contract.title", type: "text", required: true },
+      { name: "artistName", labelKey: "forms.contract.artistName", type: "text", required: true },
+      { name: "contractType", labelKey: "forms.contract.contractType", type: "select", required: true, options: ["Contrat d'édition", "Cession de droits", "Licence sync", "Licence master"] },
+      { name: "templateName", labelKey: "forms.contract.templateName", type: "text" },
+      { name: "templateVersion", labelKey: "forms.contract.templateVersion", type: "number", attributes: { min: 1, max: 99, step: 1 } },
+      { name: "status", labelKey: "forms.contract.status", type: "select", required: true, options: ["draft", "review", "sent", "pending_signature", "signed", "expired", "rejected"] },
+      { name: "deadlineDate", labelKey: "forms.contract.deadlineDate", type: "date" },
+      { name: "rightsSummary", labelKey: "forms.contract.rightsSummary", type: "textarea", full: true, required: true },
+      { name: "variables", labelKey: "forms.contract.variables", type: "textarea", full: true }
+    ]
+  },
+  campaign: {
+    title: { fr: "Nouvelle campagne", en: "New campaign" },
+    color: "#C44B30",
+    desc: {
+      fr: "Planifier une campagne avec budget, canaux, statut DSP et checklist release.",
+      en: "Plan a campaign with budget, channels, DSP status, and release checklist."
+    },
+    features: {
+      fr: [
+        "Roadmap D-30 / D-15 / J / J+7",
+        "Budget et canaux",
+        "Suivi DSP delivery"
+      ],
+      en: [
+        "D-30 / D-15 / D / D+7 roadmap",
+        "Budget and channels",
+        "DSP delivery tracking"
+      ]
+    },
+    endpoint: "/api/campaigns",
+    submitLabel: { fr: "Creer la campagne", en: "Create campaign" },
+    fields: [
+      { name: "releaseTitle", labelKey: "forms.campaign.releaseTitle", type: "text", required: true },
+      { name: "launchDate", labelKey: "forms.campaign.launchDate", type: "date", required: true },
+      { name: "objective", labelKey: "forms.campaign.objective", type: "text", required: true },
+      { name: "channels", labelKey: "forms.campaign.channels", type: "text", required: true },
+      { name: "budget", labelKey: "forms.campaign.budget", type: "number", required: true, attributes: { min: 0, step: 0.01 } },
+      { name: "status", labelKey: "forms.campaign.status", type: "select", required: true, options: ["draft", "scheduled", "active", "completed"] },
+      { name: "dspDeliveryStatus", labelKey: "forms.campaign.dspDeliveryStatus", type: "select", required: true, options: ["pending", "delivered", "validated"] }
+    ]
+  },
+  grant: {
+    title: { fr: "Nouvelle aide", en: "New grant" },
+    color: "#2A63A8",
+    desc: {
+      fr: "Ajouter une opportunite de financement avec score, checklist et montants.",
+      en: "Add a funding opportunity with score, checklist, and amounts."
+    },
+    features: {
+      fr: [
+        "Score d'eligibilite",
+        "Montant demande / obtenu",
+        "Checklist documentaire et tache associee"
+      ],
+      en: [
+        "Eligibility score",
+        "Requested / awarded amount",
+        "Checklist and linked task"
+      ]
+    },
+    endpoint: "/api/grants",
+    submitLabel: { fr: "Creer l'aide", en: "Create grant" },
+    fields: [
+      { name: "name", labelKey: "forms.grant.name", type: "text", required: true },
+      { name: "organization", labelKey: "forms.grant.organization", type: "text", required: true },
+      { name: "amount", labelKey: "forms.grant.amount", type: "number", required: true, attributes: { min: 0, step: 0.01 } },
+      { name: "deadline", labelKey: "forms.grant.deadline", type: "date", required: true },
+      { name: "status", labelKey: "forms.grant.status", type: "select", required: true, options: ["identified", "drafting", "submitted", "won", "lost"] },
+      { name: "requestedAmount", labelKey: "forms.grant.requestedAmount", type: "number", required: true, attributes: { min: 0, step: 0.01 } },
+      { name: "awardedAmount", labelKey: "forms.grant.awardedAmount", type: "number", required: true, attributes: { min: 0, step: 0.01 } },
+      { name: "score", labelKey: "forms.grant.score", type: "number", required: true, attributes: { min: 0, max: 100, step: 1 } },
+      { name: "eligibility", labelKey: "forms.grant.eligibility", type: "textarea", full: true, required: true },
+      { name: "checklist", labelKey: "forms.grant.checklist", type: "textarea", full: true }
+    ]
+  },
+  claim: {
+    title: { fr: "Nouveau claim", en: "New claim" },
+    color: "#6B48B8",
+    desc: {
+      fr: "Qualifier un usage detecte, assigner une action et lancer une investigation si besoin.",
+      en: "Qualify a detected usage, assign an action, and start an investigation when needed."
+    },
+    features: {
+      fr: [
+        "Authorized / unauthorized / review",
+        "Source URL et preuve",
+        "Tache de suivi auto-generee"
+      ],
+      en: [
+        "Authorized / unauthorized / review",
+        "Source URL and evidence",
+        "Automatic follow-up task"
+      ]
+    },
+    endpoint: "/api/claims",
+    submitLabel: { fr: "Creer le claim", en: "Create claim" },
+    fields: [
+      { name: "recordingId", labelKey: "forms.claim.recordingId", type: "dynamic-select", optionSource: "recordings", emptyLabelKey: "forms.dynamic.noneRecording" },
+      { name: "platform", labelKey: "forms.claim.platform", type: "select", required: true, options: ["YouTube", "TikTok", "Instagram", "Facebook", "Spotify"] },
+      { name: "sourceUrl", labelKey: "forms.claim.sourceUrl", type: "url", required: true },
+      { name: "qualification", labelKey: "forms.claim.qualification", type: "select", required: true, options: ["authorized", "unauthorized", "review"] },
+      { name: "status", labelKey: "forms.claim.status", type: "select", required: true, options: ["open", "investigating", "resolved"] },
+      { name: "evidence", labelKey: "forms.claim.evidence", type: "text" },
+      { name: "nextAction", labelKey: "forms.claim.nextAction", type: "textarea", full: true, required: true }
+    ]
+  },
+  finance: {
+    title: { fr: "Nouvelle ligne finance", en: "New finance entry" },
+    color: "#299B8F",
+    desc: {
+      fr: "Comparer royalties attendues et recues par oeuvre, master, plateforme et territoire.",
+      en: "Compare expected and received royalties by work, master, platform, and territory."
+    },
+    features: {
+      fr: [
+        "Periode de reporting",
+        "Expected vs received",
+        "Reconciliation progressive"
+      ],
+      en: [
+        "Reporting period",
+        "Expected vs received",
+        "Progressive reconciliation"
+      ]
+    },
+    endpoint: "/api/finance",
+    submitLabel: { fr: "Creer la ligne", en: "Create entry" },
+    fields: [
+      { name: "workId", labelKey: "forms.finance.workId", type: "dynamic-select", optionSource: "works", emptyLabelKey: "forms.dynamic.noneWork" },
+      { name: "recordingId", labelKey: "forms.finance.recordingId", type: "dynamic-select", optionSource: "recordings", emptyLabelKey: "forms.dynamic.noneRecording" },
+      { name: "platform", labelKey: "forms.finance.platform", type: "text", required: true },
+      { name: "territory", labelKey: "forms.finance.territory", type: "text", required: true },
+      { name: "periodStart", labelKey: "forms.finance.periodStart", type: "date", required: true },
+      { name: "periodEnd", labelKey: "forms.finance.periodEnd", type: "date", required: true },
+      { name: "expectedAmount", labelKey: "forms.finance.expectedAmount", type: "number", required: true, attributes: { min: 0, step: 0.01 } },
+      { name: "receivedAmount", labelKey: "forms.finance.receivedAmount", type: "number", required: true, attributes: { min: 0, step: 0.01 } },
+      { name: "currency", labelKey: "forms.finance.currency", type: "text", required: true },
+      { name: "status", labelKey: "forms.finance.status", type: "select", required: true, options: ["expected", "partial", "paid", "reconciled"] }
+    ]
+  },
+  settings: {
+    title: { fr: "Parametres label", en: "Label settings" },
+    color: "#6B48B8",
+    desc: {
+      fr: "Modifier les metadonnees d'entete du label. Reserve aux roles manager/admin.",
+      en: "Update label header metadata. Restricted to manager/admin roles."
+    },
+    features: {
+      fr: [
+        "Manager affiche",
+        "Statut agent",
+        "Modele affiche",
+        "Banniere de mode"
+      ],
+      en: [
+        "Displayed manager",
+        "Agent status",
+        "Displayed model",
+        "Mode banner"
+      ]
+    },
+    endpoint: "/api/settings",
+    submitLabel: { fr: "Enregistrer", en: "Save" },
+    roles: ["admin", "manager"],
+    fields: [
+      { name: "manager", labelKey: "forms.settings.manager", type: "text", required: true },
+      { name: "agentStatus", labelKey: "forms.settings.agentStatus", type: "text", required: true },
+      { name: "model", labelKey: "forms.settings.model", type: "text", required: true },
+      { name: "modeBanner", labelKey: "forms.settings.modeBanner", type: "text", required: true }
+    ]
+  }
+};
+
+const FORM_TRANSLATIONS = {
+  fr: {
+    "forms.work.title": "Titre de l'oeuvre",
+    "forms.work.artistName": "Artiste principal",
+    "forms.work.workType": "Type d'oeuvre",
+    "forms.work.status": "Statut",
+    "forms.work.society": "Organisme",
+    "forms.work.societyReference": "Reference organisme",
+    "forms.work.iswc": "ISWC",
+    "forms.work.releaseDate": "Date de sortie",
+    "forms.work.publishingShare": "Part publishing %",
+    "forms.work.attachmentUrl": "URL piece jointe",
+    "forms.work.attachmentName": "Nom piece jointe",
+    "forms.recording.workId": "Oeuvre liee",
+    "forms.recording.title": "Titre master",
+    "forms.recording.versionName": "Version",
+    "forms.recording.isrc": "ISRC",
+    "forms.recording.recordingType": "Type",
+    "forms.recording.releaseDate": "Date de sortie",
+    "forms.recording.labelName": "Label",
+    "forms.recording.distributor": "Distributeur",
+    "forms.task.title": "Titre",
+    "forms.task.category": "Categorie",
+    "forms.task.priority": "Priorite",
+    "forms.task.status": "Statut",
+    "forms.task.dueDate": "Echeance",
+    "forms.task.relatedType": "Type lie",
+    "forms.task.relatedId": "ID lie",
+    "forms.task.source": "Source",
+    "forms.task.recommendation": "Recommandation",
+    "forms.contract.title": "Titre interne",
+    "forms.contract.artistName": "Partie / artiste",
+    "forms.contract.contractType": "Type",
+    "forms.contract.templateName": "Template",
+    "forms.contract.templateVersion": "Version template",
+    "forms.contract.status": "Statut",
+    "forms.contract.deadlineDate": "Date limite",
+    "forms.contract.rightsSummary": "Resume droits",
+    "forms.contract.variables": "Variables / notes",
+    "forms.campaign.releaseTitle": "Sortie",
+    "forms.campaign.launchDate": "Date lancement",
+    "forms.campaign.objective": "Objectif",
+    "forms.campaign.channels": "Canaux",
+    "forms.campaign.budget": "Budget",
+    "forms.campaign.status": "Statut",
+    "forms.campaign.dspDeliveryStatus": "DSP delivery",
+    "forms.grant.name": "Nom",
+    "forms.grant.organization": "Organisme",
+    "forms.grant.amount": "Montant cible",
+    "forms.grant.deadline": "Date limite",
+    "forms.grant.status": "Statut",
+    "forms.grant.requestedAmount": "Montant demande",
+    "forms.grant.awardedAmount": "Montant obtenu",
+    "forms.grant.score": "Score",
+    "forms.grant.eligibility": "Eligibilite",
+    "forms.grant.checklist": "Checklist",
+    "forms.claim.recordingId": "Enregistrement lie",
+    "forms.claim.platform": "Plateforme",
+    "forms.claim.sourceUrl": "URL source",
+    "forms.claim.qualification": "Qualification",
+    "forms.claim.status": "Statut",
+    "forms.claim.evidence": "Preuve",
+    "forms.claim.nextAction": "Action suivante",
+    "forms.finance.workId": "Oeuvre",
+    "forms.finance.recordingId": "Enregistrement",
+    "forms.finance.platform": "Plateforme",
+    "forms.finance.territory": "Territoire",
+    "forms.finance.periodStart": "Periode debut",
+    "forms.finance.periodEnd": "Periode fin",
+    "forms.finance.expectedAmount": "Attendu",
+    "forms.finance.receivedAmount": "Recu",
+    "forms.finance.currency": "Devise",
+    "forms.finance.status": "Statut",
+    "forms.settings.manager": "Manager",
+    "forms.settings.agentStatus": "Statut agent",
+    "forms.settings.model": "Modele affiche",
+    "forms.settings.modeBanner": "Banniere mode",
+    "forms.common.notes": "Notes",
+    "forms.dynamic.noneWork": "Aucune oeuvre",
+    "forms.dynamic.noneRecording": "Aucun enregistrement"
+  },
+  en: {
+    "forms.work.title": "Work title",
+    "forms.work.artistName": "Primary artist",
+    "forms.work.workType": "Work type",
+    "forms.work.status": "Status",
+    "forms.work.society": "Society",
+    "forms.work.societyReference": "Society reference",
+    "forms.work.iswc": "ISWC",
+    "forms.work.releaseDate": "Release date",
+    "forms.work.publishingShare": "Publishing share %",
+    "forms.work.attachmentUrl": "Attachment URL",
+    "forms.work.attachmentName": "Attachment name",
+    "forms.recording.workId": "Linked work",
+    "forms.recording.title": "Master title",
+    "forms.recording.versionName": "Version",
+    "forms.recording.isrc": "ISRC",
+    "forms.recording.recordingType": "Type",
+    "forms.recording.releaseDate": "Release date",
+    "forms.recording.labelName": "Label",
+    "forms.recording.distributor": "Distributor",
+    "forms.task.title": "Title",
+    "forms.task.category": "Category",
+    "forms.task.priority": "Priority",
+    "forms.task.status": "Status",
+    "forms.task.dueDate": "Due date",
+    "forms.task.relatedType": "Related type",
+    "forms.task.relatedId": "Related ID",
+    "forms.task.source": "Source",
+    "forms.task.recommendation": "Recommendation",
+    "forms.contract.title": "Internal title",
+    "forms.contract.artistName": "Party / artist",
+    "forms.contract.contractType": "Type",
+    "forms.contract.templateName": "Template",
+    "forms.contract.templateVersion": "Template version",
+    "forms.contract.status": "Status",
+    "forms.contract.deadlineDate": "Deadline",
+    "forms.contract.rightsSummary": "Rights summary",
+    "forms.contract.variables": "Variables / notes",
+    "forms.campaign.releaseTitle": "Release",
+    "forms.campaign.launchDate": "Launch date",
+    "forms.campaign.objective": "Objective",
+    "forms.campaign.channels": "Channels",
+    "forms.campaign.budget": "Budget",
+    "forms.campaign.status": "Status",
+    "forms.campaign.dspDeliveryStatus": "DSP delivery",
+    "forms.grant.name": "Name",
+    "forms.grant.organization": "Organization",
+    "forms.grant.amount": "Target amount",
+    "forms.grant.deadline": "Deadline",
+    "forms.grant.status": "Status",
+    "forms.grant.requestedAmount": "Requested amount",
+    "forms.grant.awardedAmount": "Awarded amount",
+    "forms.grant.score": "Score",
+    "forms.grant.eligibility": "Eligibility",
+    "forms.grant.checklist": "Checklist",
+    "forms.claim.recordingId": "Linked recording",
+    "forms.claim.platform": "Platform",
+    "forms.claim.sourceUrl": "Source URL",
+    "forms.claim.qualification": "Qualification",
+    "forms.claim.status": "Status",
+    "forms.claim.evidence": "Evidence",
+    "forms.claim.nextAction": "Next action",
+    "forms.finance.workId": "Work",
+    "forms.finance.recordingId": "Recording",
+    "forms.finance.platform": "Platform",
+    "forms.finance.territory": "Territory",
+    "forms.finance.periodStart": "Period start",
+    "forms.finance.periodEnd": "Period end",
+    "forms.finance.expectedAmount": "Expected",
+    "forms.finance.receivedAmount": "Received",
+    "forms.finance.currency": "Currency",
+    "forms.finance.status": "Status",
+    "forms.settings.manager": "Manager",
+    "forms.settings.agentStatus": "Agent status",
+    "forms.settings.model": "Displayed model",
+    "forms.settings.modeBanner": "Mode banner",
+    "forms.common.notes": "Notes",
+    "forms.dynamic.noneWork": "No work",
+    "forms.dynamic.noneRecording": "No recording"
+  }
+};
+
+const VALUE_LABELS = {
+  fr: {
+    musical: "Musicale",
+    audiovisual: "Audiovisuelle",
+    draft: "Brouillon",
+    review: "A valider",
+    submitted: "Soumis",
+    accepted: "Accepte",
+    rejected: "Rejete",
+    master: "Master",
+    live: "Live",
+    remix: "Remix",
+    acoustic: "Acoustique",
+    catalogue: "Catalogue",
+    contract: "Contrat",
+    marketing: "Marketing",
+    grant: "Subvention",
+    claim: "Claim",
+    finance: "Finance",
+    ops: "Operations",
+    low: "Basse",
+    medium: "Moyenne",
+    high: "Haute",
+    urgent: "Urgente",
+    open: "Ouverte",
+    in_progress: "En cours",
+    done: "Terminee",
+    blocked: "Bloquee",
+    manual: "Manuelle",
+    agent: "Agentique",
+    pending_signature: "Signature en attente",
+    signed: "Signe",
+    expired: "Expire",
+    scheduled: "Planifiee",
+    active: "Active",
+    completed: "Terminee",
+    pending: "En attente",
+    delivered: "Livre",
+    validated: "Valide",
+    identified: "Identifiee",
+    drafting: "En redaction",
+    won: "Obtenue",
+    lost: "Perdue",
+    authorized: "Autorise",
+    unauthorized: "Non autorise",
+    investigating: "Investigation",
+    resolved: "Resolu",
+    expected: "Attendu",
+    partial: "Partiel",
+    paid: "Paye",
+    reconciled: "Reconcilie",
+    "Contrat d'édition": "Contrat d'edition",
+    "Cession de droits": "Cession de droits",
+    "Licence sync": "Licence sync",
+    "Licence master": "Licence master"
+  },
+  en: {
+    musical: "Musical",
+    audiovisual: "Audiovisual",
+    draft: "Draft",
+    review: "Needs review",
+    submitted: "Submitted",
+    accepted: "Accepted",
+    rejected: "Rejected",
+    master: "Master",
+    live: "Live",
+    remix: "Remix",
+    acoustic: "Acoustic",
+    catalogue: "Catalog",
+    contract: "Contract",
+    marketing: "Marketing",
+    grant: "Grant",
+    claim: "Claim",
+    finance: "Finance",
+    ops: "Operations",
+    low: "Low",
+    medium: "Medium",
+    high: "High",
+    urgent: "Urgent",
+    open: "Open",
+    in_progress: "In progress",
+    done: "Done",
+    blocked: "Blocked",
+    manual: "Manual",
+    agent: "Agent",
+    pending_signature: "Pending signature",
+    signed: "Signed",
+    expired: "Expired",
+    scheduled: "Scheduled",
+    active: "Active",
+    completed: "Completed",
+    pending: "Pending",
+    delivered: "Delivered",
+    validated: "Validated",
+    identified: "Identified",
+    drafting: "Drafting",
+    won: "Won",
+    lost: "Lost",
+    authorized: "Authorized",
+    unauthorized: "Unauthorized",
+    investigating: "Investigating",
+    resolved: "Resolved",
+    expected: "Expected",
+    partial: "Partial",
+    paid: "Paid",
+    reconciled: "Reconciled",
+    "Contrat d'édition": "Publishing agreement",
+    "Cession de droits": "Rights assignment",
+    "Licence sync": "Sync license",
+    "Licence master": "Master license"
+  }
+};
+
+const GROUP_SECTIONS = {
+  dashboard: ["dashboard"],
+  catalog: ["works", "recordings", "tasks"],
+  contracts: ["contracts"],
+  marketing: ["marketing", "marketing-editor", "social-media"],
+  grants: ["grants"],
+  claims: ["claims"],
+  finance: ["finance"]
+};
+
+const CLAUDE_CHROME_PRODUCT_URL = "https://claude.ai/chrome";
+const CLAUDE_CHROME_HELP_URL = "https://support.claude.com/fr/articles/12012173-demarrage-avec-claude-dans-chrome";
+
+// Claude in Chrome extension detection
+const CHROME_EXTENSION_CONTEXT_KEY = "aria_label_manager_context";
+let chromeExtensionDetected = false;
+let chromeExtensionCheckInterval = null;
+
+const state = {
+  auth: null,
+  csrfToken: "",
+  dashboard: null,
+  currentSection: "dashboard",
+  currentGroup: "dashboard",
+  currentModule: null,
+  locale: "fr",
+  theme: "dark",
+  helpOpen: false,
+  copilotMessages: [],
+  copilotContextEntity: null,
+  copilotBusy: false,
+  sidebarCollapsed: false,
+  openNavGroups: new Set(["dashboard"]),
+  copilotMode: "standard",
+  copilotMenuOpen: false,
+  sidebarExpanded: true
+};
+
+const els = {
+  authShell: document.getElementById("auth-shell"),
+  appShell: document.getElementById("app-shell"),
+  loginForm: document.getElementById("login-form"),
+  bootstrapForm: document.getElementById("bootstrap-form"),
+  loginPanel: document.getElementById("login-panel"),
+  bootstrapPanel: document.getElementById("bootstrap-panel"),
+  demoCredentials: document.getElementById("demo-credentials"),
+  localeFlag: document.getElementById("locale-flag"),
+  localeCode: document.getElementById("locale-code"),
+  localeFlagApp: document.getElementById("locale-flag-app"),
+  localeCodeApp: document.getElementById("locale-code-app"),
+  headerSub: document.getElementById("header-sub"),
+  statusPillText: document.getElementById("status-pill-text"),
+  avatar: document.getElementById("avatar"),
+  heroTitle: document.getElementById("hero-title"),
+  heroCopy: document.getElementById("hero-copy"),
+  kpiRow: document.getElementById("kpi-row"),
+  modulesGrid: document.getElementById("modules-grid"),
+  agenticCompanion: document.getElementById("agentic-companion"),
+  summaryStack: document.getElementById("summary-stack"),
+  worksList: document.getElementById("works-list"),
+  recordingsList: document.getElementById("recordings-list"),
+  tasksList: document.getElementById("tasks-list"),
+  contractsList: document.getElementById("contracts-list"),
+  campaignsList: document.getElementById("campaigns-list"),
+  grantsList: document.getElementById("grants-list"),
+  claimsList: document.getElementById("claims-list"),
+  financeList: document.getElementById("finance-list"),
+  overlay: document.getElementById("overlay"),
+  modalIcon: document.getElementById("modal-icon"),
+  modalTitle: document.getElementById("modal-title"),
+  modalDesc: document.getElementById("modal-desc"),
+  modalFeatures: document.getElementById("modal-features"),
+  moduleForm: document.getElementById("module-form"),
+  toast: document.getElementById("toast"),
+  tooltip: document.getElementById("tooltip"),
+  tooltipTitle: document.getElementById("tooltip-title"),
+  tooltipBody: document.getElementById("tooltip-body"),
+  copilotContext: document.getElementById("copilot-context"),
+  copilotMessages: document.getElementById("copilot-messages"),
+  copilotQuick: document.getElementById("copilot-quick"),
+  copilotInput: document.getElementById("copilot-input"),
+  copilotSubtitle: document.getElementById("copilot-subtitle"),
+  copilotSend: document.querySelector("[data-action='send-copilot']"),
+  sidebar: document.getElementById("sidebar"),
+  sidebarNav: document.getElementById("sidebar-nav"),
+  topbarBreadcrumb: document.getElementById("topbar-breadcrumb"),
+  sidebarUserInfo: document.getElementById("sidebar-user-info")
+};
+
+function localeMenus() {
+  return Array.from(document.querySelectorAll(".lang-menu"));
+}
+
+function closeLocaleMenus() {
+  localeMenus().forEach((menu) => menu.classList.remove("open"));
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getLocaleInfo(locale) {
+  return window.ARIA_I18N.locales[locale] || window.ARIA_I18N.locales.fr;
+}
+
+function t(key, vars = {}) {
+  const fallbackLocale = window.ARIA_I18N.fallbackLocale || "fr";
+  const message =
+    (window.ARIA_I18N.messages[state.locale] && window.ARIA_I18N.messages[state.locale][key]) ||
+    (window.ARIA_I18N.messages[fallbackLocale] && window.ARIA_I18N.messages[fallbackLocale][key]) ||
+    key;
+
+  return Object.entries(vars).reduce((result, [varKey, value]) => result.replaceAll(`{${varKey}}`, String(value)), message);
+}
+
+function tf(key) {
+  return FORM_TRANSLATIONS[state.locale]?.[key] || FORM_TRANSLATIONS.fr[key] || key;
+}
+
+function displayValue(value) {
+  return VALUE_LABELS[state.locale]?.[value] || VALUE_LABELS.fr[value] || value;
+}
+
+function numberFr(value) {
+  return new Intl.NumberFormat(state.locale === "en" ? "en-GB" : "fr-FR").format(Number(value || 0));
+}
+
+function currency(value, currencyCode = "EUR") {
+  return new Intl.NumberFormat(state.locale === "en" ? "en-GB" : "fr-FR", {
+    style: "currency",
+    currency: currencyCode
+  }).format(Number(value || 0));
+}
+
+function formatDate(value) {
+  if (!value) {
+    return state.locale === "en" ? "Not set" : "Non renseigne";
+  }
+  return new Intl.DateTimeFormat(state.locale === "en" ? "en-GB" : "fr-FR", { dateStyle: "medium" }).format(new Date(value));
+}
+
+function formatDateTime(value) {
+  if (!value) {
+    return state.locale === "en" ? "Not set" : "Non renseigne";
+  }
+  return new Intl.DateTimeFormat(state.locale === "en" ? "en-GB" : "fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+}
+
+function initials(value) {
+  return String(value || "")
+    .split(" ")
+    .map((part) => part[0] || "")
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function sameContext(left, right) {
+  return Boolean(left && right && left.type === right.type && left.id === right.id);
+}
+
+function contextEntityLabel(entity) {
+  if (!entity || !state.dashboard) {
+    return "";
+  }
+
+  const catalogs = {
+    work: state.dashboard.works,
+    recording: state.dashboard.recordings,
+    task: state.dashboard.tasks,
+    contract: state.dashboard.contracts,
+    campaign: state.dashboard.campaigns,
+    grant: state.dashboard.grants,
+    claim: state.dashboard.claims,
+    finance: state.dashboard.finance
+  };
+
+  const match = (catalogs[entity.type] || []).find((item) => item.id === entity.id);
+  if (!match) {
+    return `${displayValue(entity.type)} · ${entity.id}`;
+  }
+
+  switch (entity.type) {
+    case "work":
+      return match.title;
+    case "recording":
+      return match.title;
+    case "task":
+      return match.title;
+    case "contract":
+      return match.title;
+    case "campaign":
+      return match.release_title;
+    case "grant":
+      return match.name;
+    case "claim":
+      return `${match.platform} · ${displayValue(match.qualification)}`;
+    case "finance":
+      return `${match.platform} · ${match.territory}`;
+    default:
+      return entity.id;
+  }
+}
+
+function moduleText(textMap) {
+  return textMap[state.locale] || textMap.fr;
+}
+
+function chromePermissionLabel(value) {
+  if (value === "manual_only") {
+    return t("agentic.chrome.permission.manual");
+  }
+  return t("agentic.chrome.permission.ask");
+}
+
+function chromeModelLabel(value) {
+  const labels = {
+    "sonnet-4.6": "Sonnet 4.6",
+    "opus-4.6": "Opus 4.6",
+    "haiku-4.5": "Haiku 4.5"
+  };
+  return labels[value] || value;
+}
+
+function showToast(message, isError = false) {
+  els.toast.textContent = message;
+  els.toast.style.borderColor = isError ? "rgba(196, 75, 48, 0.35)" : "rgba(166, 124, 46, 0.25)";
+  els.toast.classList.add("show");
+  window.clearTimeout(showToast.timer);
+  showToast.timer = window.setTimeout(() => els.toast.classList.remove("show"), 3200);
+}
+
+function hexToRgba(hex, opacity) {
+  const normalized = hex.replace("#", "");
+  const bigint = Number.parseInt(normalized, 16);
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+}
+
+async function request(url, options = {}) {
+  const method = options.method || "GET";
+  const headers = { ...(options.headers || {}) };
+
+  if (!headers["Content-Type"] && !["GET", "HEAD"].includes(method)) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  if (!["GET", "HEAD", "OPTIONS"].includes(method) && state.csrfToken) {
+    headers["x-csrf-token"] = state.csrfToken;
+  }
+
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    ...options,
+    method,
+    headers
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    const firstDetailMessage =
+      Array.isArray(data.details) && data.details.length > 0 && data.details[0]?.message
+        ? data.details[0].message
+        : null;
+    throw new Error(firstDetailMessage || data.error || "Request failed");
+  }
+  return data;
+}
+
+function getHelpEntry(key) {
+  if (!key) {
+    return null;
+  }
+
+  return key.split(".").reduce((current, part) => (current ? current[part] : null), window.ARIA_HELP);
+}
+
+function showTooltip(helpKey, event) {
+  const entry = getHelpEntry(helpKey);
+  if (!entry) {
+    return;
+  }
+
+  els.tooltipTitle.textContent = entry.title?.[state.locale] || entry.title?.fr || "";
+  els.tooltipBody.textContent = entry.body?.[state.locale] || entry.body?.fr || "";
+  els.tooltip.classList.add("on");
+  els.tooltip.setAttribute("aria-hidden", "false");
+  moveTooltip(event);
+}
+
+function moveTooltip(event) {
+  const x = event.clientX + 14;
+  const y = event.clientY + 14;
+  const width = els.tooltip.offsetWidth || 240;
+  const height = els.tooltip.offsetHeight || 70;
+  const left = x + width > window.innerWidth ? event.clientX - width - 10 : x;
+  const top = y + height > window.innerHeight ? event.clientY - height - 10 : y;
+  els.tooltip.style.left = `${left}px`;
+  els.tooltip.style.top = `${top}px`;
+}
+
+function showTooltipAtElement(helpKey, element) {
+  const rect = element.getBoundingClientRect();
+  showTooltip(helpKey, {
+    clientX: rect.left + rect.width / 2,
+    clientY: rect.top + rect.height / 2
+  });
+}
+
+function hideTooltip() {
+  els.tooltip.classList.remove("on");
+  els.tooltip.setAttribute("aria-hidden", "true");
+}
+
+async function bootstrapAuthState() {
+  const me = await request("/api/auth/me");
+  state.auth = me.user;
+  state.csrfToken = me.csrfToken || "";
+
+  if (me.user) {
+    applyPreferences({
+      locale: me.user.preferred_locale || state.locale,
+      theme: me.user.preferred_theme || state.theme
+    });
+  } else {
+    applyPreferences({
+      locale: localStorage.getItem("aria_locale") || "fr",
+      theme: localStorage.getItem("aria_theme") || "dark"
+    });
+  }
+
+  if (me.authenticated) {
+    els.authShell.classList.add("hidden");
+    els.appShell.classList.remove("hidden");
+    restoreSidebarState();
+    await loadDashboard();
+    startChromeExtensionDetection();
+    injectContextForChromeExtension();
+    return;
+  }
+
+  const bootstrapStatus = await request("/api/auth/bootstrap-status");
+  renderAuth(me.demoCredentials || [], bootstrapStatus.requiresBootstrap);
+}
+
+function renderAuth(demoCredentials, requiresBootstrap) {
+  renderStaticI18n();
+  els.authShell.classList.remove("hidden");
+  els.appShell.classList.add("hidden");
+  els.demoCredentials.innerHTML = "";
+
+  if (demoCredentials.length > 0) {
+    els.demoCredentials.innerHTML = demoCredentials
+      .map(
+        (entry) => `
+          <div class="demo-credential">
+            <strong>${escapeHtml(entry.role)}</strong>
+            <div>${escapeHtml(entry.email)}</div>
+            <div>${escapeHtml(entry.password)}</div>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  const bypassZone = document.getElementById("demo-bypass-zone");
+  if (bypassZone) {
+    bypassZone.style.display = demoCredentials.length > 0 ? "block" : "none";
+  }
+
+  document.querySelectorAll(".auth-tab").forEach((node) => {
+    const isBootstrap = node.dataset.authTab === "bootstrap";
+    node.classList.toggle("active", requiresBootstrap ? isBootstrap : !isBootstrap);
+  });
+  els.bootstrapPanel.classList.toggle("hidden", !requiresBootstrap);
+  els.loginPanel.classList.toggle("hidden", requiresBootstrap);
+}
+
+function renderStaticI18n() {
+  document.documentElement.setAttribute("lang", state.locale);
+  document.documentElement.setAttribute("data-lang", state.locale);
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.querySelectorAll("[data-i18n]").forEach((node) => {
+    node.textContent = t(node.dataset.i18n);
+  });
+  els.copilotInput.placeholder = t("copilot.placeholder");
+
+  const localeInfo = getLocaleInfo(state.locale);
+  els.localeFlag.textContent = localeInfo.flag;
+  els.localeCode.textContent = localeInfo.code;
+  els.localeFlagApp.textContent = localeInfo.flag;
+  els.localeCodeApp.textContent = localeInfo.code;
+
+  document.querySelectorAll(".lang-option").forEach((node) => {
+    node.classList.toggle("active", node.dataset.locale === state.locale);
+  });
+}
+
+function applyPreferences({ locale, theme }) {
+  state.locale = window.ARIA_I18N.locales[locale] ? locale : "fr";
+  state.theme = ["light", "dark"].includes(theme) ? theme : "dark";
+  localStorage.setItem("aria_locale", state.locale);
+  localStorage.setItem("aria_theme", state.theme);
+  renderStaticI18n();
+}
+
+async function persistPreferences() {
+  if (!state.auth) {
+    return;
+  }
+
+  const response = await request("/api/preferences", {
+    method: "POST",
+    body: JSON.stringify({
+      locale: state.locale,
+      theme: state.theme
+    })
+  });
+
+  state.auth = response.user;
+}
+
+async function saveUserPreferenceFields(payload, toastKey) {
+  if (!state.auth) {
+    return null;
+  }
+
+  const response = await request("/api/preferences", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+
+  state.auth = response.user;
+  if (payload.locale || payload.theme) {
+    applyPreferences({
+      locale: response.user.preferred_locale || state.locale,
+      theme: response.user.preferred_theme || state.theme
+    });
+  }
+  if (state.dashboard) {
+    renderApp();
+  }
+  if (toastKey) {
+    showToast(t(toastKey));
+  }
+  return response.user;
+}
+
+async function updatePreference(partial) {
+  applyPreferences({
+    locale: partial.locale || state.locale,
+    theme: partial.theme || state.theme
+  });
+
+  if (state.auth) {
+    await saveUserPreferenceFields(
+      {
+        locale: state.locale,
+        theme: state.theme
+      },
+      "toast.savedPreferences"
+    );
+    if (state.dashboard && state.copilotMessages.length <= 1) {
+      clearCopilot();
+    }
+  }
+}
+
+async function login(formData) {
+  const payload = Object.fromEntries(formData.entries());
+  const data = await request("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+
+  state.auth = data.user;
+  state.csrfToken = data.csrfToken;
+  applyPreferences({
+    locale: data.user.preferred_locale || state.locale,
+    theme: data.user.preferred_theme || state.theme
+  });
+  els.authShell.classList.add("hidden");
+  els.appShell.classList.remove("hidden");
+  await loadDashboard();
+  showToast(t("toast.loginSuccess"));
+  startChromeExtensionDetection();
+  injectContextForChromeExtension();
+}
+
+async function bootstrapAdmin(formData) {
+  const payload = Object.fromEntries(formData.entries());
+  const data = await request("/api/auth/bootstrap", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+
+  state.auth = data.user;
+  state.csrfToken = data.csrfToken;
+  applyPreferences({
+    locale: data.user.preferred_locale || state.locale,
+    theme: data.user.preferred_theme || state.theme
+  });
+  els.authShell.classList.add("hidden");
+  els.appShell.classList.remove("hidden");
+  await loadDashboard();
+  showToast(t("toast.bootstrapSuccess"));
+  startChromeExtensionDetection();
+  injectContextForChromeExtension();
+}
+
+async function logout() {
+  await request("/api/auth/logout", { method: "POST" });
+  state.auth = null;
+  state.dashboard = null;
+  state.csrfToken = "";
+  state.copilotMessages = [];
+  closeModal();
+  stopChromeExtensionDetection();
+  await bootstrapAuthState();
+  showToast(t("toast.logoutSuccess"));
+}
+
+async function loadDashboard() {
+  state.dashboard = await request("/api/dashboard");
+  renderApp();
+  injectContextForChromeExtension();
+  updateChromeIndicator();
+}
+
+function renderApp() {
+  renderStaticI18n();
+  const { label, kpis, works, recordings, tasks, contracts, campaigns, grants, claims, finance, activities, mode } = state.dashboard;
+
+  els.statusPillText.textContent = `${label.agentStatus} · ${state.auth.role}`;
+  els.avatar.textContent = initials(state.auth.full_name);
+  els.heroTitle.textContent = t("dashboard.heroTitle", { label: label.name });
+  els.heroCopy.textContent = t(mode === "connected" ? "dashboard.mode.connected" : "dashboard.mode.demo");
+  els.copilotSubtitle.textContent = state.copilotContextEntity
+    ? `${t("copilot.subtitle")} · ${contextEntityLabel(state.copilotContextEntity)}`
+    : t("copilot.subtitle");
+
+  renderGroupBadges();
+  updateSidebarActive();
+  renderAgenticCompanion();
+
+  els.kpiRow.innerHTML = [
+    {
+      key: "works",
+      label: t("dashboard.kpi.works"),
+      value: works.length,
+      delta: t("dashboard.delta.submitted", { count: works.filter((item) => item.status === "submitted").length }),
+      accent: "#A67C2E"
+    },
+    {
+      key: "recordings",
+      label: t("dashboard.kpi.recordings"),
+      value: recordings.length,
+      delta: t("dashboard.delta.isrc", { count: recordings.filter((item) => item.isrc).length }),
+      accent: "#B04898"
+    },
+    {
+      key: "tasks",
+      label: t("dashboard.kpi.tasks"),
+      value: kpis.openTasks,
+      delta: t("dashboard.delta.urgent", { count: tasks.filter((item) => item.priority === "urgent").length }),
+      accent: "#6B48B8"
+    },
+    {
+      key: "claims",
+      label: t("dashboard.kpi.claims"),
+      value: kpis.claimsToReview,
+      delta: t("dashboard.delta.received", { amount: currency(kpis.receivedRoyalties) }),
+      accent: "#6B48B8"
+    }
+  ]
+    .map(
+      (item) => `
+        <article class="kpi-card" tabindex="0" data-help-key="kpis.${item.key}" style="--accent:${item.accent}">
+          <div class="kpi-label">${escapeHtml(item.label)}</div>
+          <div class="kpi-value"><span>${escapeHtml(item.value)}</span></div>
+          <div class="kpi-delta">${escapeHtml(item.delta)}</div>
+        </article>
+      `
+    )
+    .join("");
+
+  els.modulesGrid.innerHTML = [
+    ["work", state.locale === "en" ? "Publishing catalog" : "Catalogue publishing", `${works.length}`],
+    ["recording", state.locale === "en" ? "Master metadata" : "Metadata masters", `${recordings.length}`],
+    ["task", state.locale === "en" ? "Action center" : "Centre d'action", `${kpis.openTasks}`],
+    ["contract", state.locale === "en" ? "Versioned contracts" : "Contrats versionnes", `${contracts.length}`],
+    ["campaign", state.locale === "en" ? "Release planning" : "Planning sortie", `${campaigns.length}`],
+    ["grant", state.locale === "en" ? "Funding pipeline" : "Pipeline financement", currency(kpis.grantPipelineValue)],
+    ["claim", state.locale === "en" ? "Content claims" : "Content claims", `${claims.length}`],
+    ["finance", state.locale === "en" ? "Royalties" : "Royalties", currency(kpis.expectedRoyalties)]
+  ]
+    .map(([key, desc, badge]) => renderModuleCard(key, desc, badge))
+    .join("");
+
+  els.summaryStack.innerHTML = [
+    renderSummaryCard(
+      t("summary.publishing"),
+      state.locale === "en"
+        ? `${works.filter((item) => item.status === "accepted").length} accepted · ${works.filter((item) => item.status === "review").length} pending review`
+        : `${works.filter((item) => item.status === "accepted").length} acceptees · ${works.filter((item) => item.status === "review").length} a valider`,
+      [
+        `${works.filter((item) => item.society === "SACEM").length} SACEM`,
+        `${works.filter((item) => item.society === "SCPP").length} SCPP`,
+        `${works.filter((item) => item.attachment_count > 0).length} ${state.locale === "en" ? "with attachments" : "avec pieces"}`
+      ]
+    ),
+    renderSummaryCard(
+      t("summary.masters"),
+      state.locale === "en"
+        ? `${recordings.filter((item) => item.recording_type === "master").length} masters · ${recordings.filter((item) => item.recording_type === "live").length} live`
+        : `${recordings.filter((item) => item.recording_type === "master").length} masters · ${recordings.filter((item) => item.recording_type === "live").length} live`,
+      [
+        `${recordings.filter((item) => item.isrc).length} ISRC`,
+        `${recordings.filter((item) => item.work_id).length} ${state.locale === "en" ? "linked to works" : "lies a des oeuvres"}`
+      ]
+    ),
+    renderSummaryCard(
+      t("summary.finance"),
+      state.locale === "en"
+        ? `${currency(kpis.expectedRoyalties)} expected · ${currency(kpis.receivedRoyalties)} received`
+        : `${currency(kpis.expectedRoyalties)} attendu · ${currency(kpis.receivedRoyalties)} recu`,
+      [
+        `${finance.filter((item) => item.status === "reconciled").length} ${state.locale === "en" ? "reconciled" : "reconciliees"}`,
+        `${claims.filter((item) => item.qualification === "unauthorized").length} ${state.locale === "en" ? "unauthorized" : "non autorises"}`
+      ]
+    )
+  ].join("");
+
+  els.worksList.innerHTML = renderCards(works, (item) =>
+    listCard(
+      item.title,
+      `${item.artist_name || (state.locale === "en" ? "Unknown artist" : "Artiste inconnu")} · ${displayValue(item.work_type)}`,
+      [
+        `${state.locale === "en" ? "Status" : "Statut"}: ${displayValue(item.status)}`,
+        `${state.locale === "en" ? "Society" : "Organisme"}: ${item.society}`,
+        `${state.locale === "en" ? "Reference" : "Reference"}: ${item.society_reference || "N/A"}`,
+        `ISWC: ${item.iswc || "N/A"}`,
+        `${state.locale === "en" ? "Release" : "Sortie"}: ${formatDate(item.release_date)}`,
+        `${state.locale === "en" ? "Attachments" : "Pieces"}: ${item.attachment_count}`
+      ],
+      chip(displayValue(item.status), "#A67C2E"),
+      { type: "work", id: item.id }
+    )
+  );
+
+  els.recordingsList.innerHTML = renderCards(recordings, (item) =>
+    listCard(
+      item.title,
+      `${item.version_name || (state.locale === "en" ? "Standard version" : "Version standard")} · ${displayValue(item.recording_type)}`,
+      [
+        `${state.locale === "en" ? "Linked work" : "Oeuvre liee"}: ${item.work_title || (state.locale === "en" ? "None" : "Aucune")}`,
+        `ISRC: ${item.isrc || (state.locale === "en" ? "Missing" : "A renseigner")}`,
+        `${state.locale === "en" ? "Label" : "Label"}: ${item.label_name || "N/A"}`,
+        `${state.locale === "en" ? "Distributor" : "Distributeur"}: ${item.distributor || "N/A"}`,
+        `${state.locale === "en" ? "Release" : "Sortie"}: ${formatDate(item.release_date)}`
+      ],
+      chip(displayValue(item.recording_type), "#B04898"),
+      { type: "recording", id: item.id }
+    )
+  );
+
+  els.tasksList.innerHTML = renderCards(tasks, (item) =>
+    listCard(
+      item.title,
+      `${displayValue(item.category)} · ${displayValue(item.source)}`,
+      [
+        `${state.locale === "en" ? "Priority" : "Priorite"}: ${displayValue(item.priority)}`,
+        `${state.locale === "en" ? "Status" : "Statut"}: ${displayValue(item.status)}`,
+        `${state.locale === "en" ? "Due" : "Echeance"}: ${formatDate(item.due_date)}`,
+        `${state.locale === "en" ? "Owner" : "Responsable"}: ${item.owner_name || (state.locale === "en" ? "Unassigned" : "Non assigne")}`,
+        `${state.locale === "en" ? "Recommendation" : "Reco"}: ${item.recommendation || "N/A"}`
+      ],
+      chip(displayValue(item.priority), priorityColor(item.priority)),
+      { type: "task", id: item.id }
+    )
+  );
+
+  els.contractsList.innerHTML = renderCards(contracts, (item) =>
+    listCard(
+      item.title,
+      `${item.artist_name || (state.locale === "en" ? "Unknown party" : "Partie inconnue")} · ${displayValue(item.contract_type)}`,
+      [
+        `${state.locale === "en" ? "Status" : "Statut"}: ${displayValue(item.status)}`,
+        `${state.locale === "en" ? "Template" : "Template"}: ${item.template_name || "N/A"} v${item.template_version || "-"}`,
+        `${state.locale === "en" ? "Deadline" : "Echeance"}: ${formatDate(item.deadline_date)}`,
+        `${state.locale === "en" ? "Rights" : "Droits"}: ${item.rights_summary}`
+      ],
+      chip(displayValue(item.status), "#1A7A5E"),
+      { type: "contract", id: item.id }
+    )
+  );
+
+  els.campaignsList.innerHTML = renderCards(campaigns, (item) =>
+    listCard(
+      item.release_title,
+      `${displayValue(item.status)} · DSP ${displayValue(item.dsp_delivery_status)}`,
+      [
+        `${state.locale === "en" ? "Launch" : "Lancement"}: ${formatDate(item.launch_date)}`,
+        `${state.locale === "en" ? "Objective" : "Objectif"}: ${item.objective}`,
+        `${state.locale === "en" ? "Channels" : "Canaux"}: ${item.channels}`,
+        `${state.locale === "en" ? "Budget" : "Budget"}: ${currency(item.budget)}`
+      ],
+      chip(displayValue(item.status), "#C44B30"),
+      { type: "campaign", id: item.id }
+    )
+  );
+
+  els.grantsList.innerHTML = renderCards(grants, (item) =>
+    listCard(
+      item.name,
+      `${item.organization} · score ${item.score}`,
+      [
+        `${state.locale === "en" ? "Deadline" : "Deadline"}: ${formatDate(item.deadline)}`,
+        `${state.locale === "en" ? "Status" : "Statut"}: ${displayValue(item.status)}`,
+        `${state.locale === "en" ? "Target amount" : "Montant cible"}: ${currency(item.amount)}`,
+        `${state.locale === "en" ? "Requested" : "Demande"}: ${currency(item.requested_amount)}`,
+        `${state.locale === "en" ? "Awarded" : "Obtenu"}: ${currency(item.awarded_amount)}`
+      ],
+      chip(displayValue(item.status), "#2A63A8"),
+      { type: "grant", id: item.id }
+    )
+  );
+
+  els.claimsList.innerHTML = renderCards(claims, (item) =>
+    listCard(
+      item.platform,
+      `${item.recording_title || (state.locale === "en" ? "No recording" : "Sans enregistrement")} · ${displayValue(item.qualification)}`,
+      [
+        `${state.locale === "en" ? "Status" : "Statut"}: ${displayValue(item.status)}`,
+        `${state.locale === "en" ? "Source" : "Source"}: ${item.source_url}`,
+        `${state.locale === "en" ? "Action" : "Action"}: ${item.next_action}`,
+        `${state.locale === "en" ? "Detected" : "Detecte"}: ${formatDateTime(item.detected_at)}`
+      ],
+      chip(displayValue(item.qualification), "#6B48B8"),
+      { type: "claim", id: item.id }
+    )
+  );
+
+  els.financeList.innerHTML = renderCards(finance, (item) =>
+    listCard(
+      `${item.platform} · ${item.territory}`,
+      `${item.recording_title || item.work_title || (state.locale === "en" ? "No link" : "Sans rattachement")} · ${displayValue(item.status)}`,
+      [
+        `${state.locale === "en" ? "Period" : "Periode"}: ${formatDate(item.period_start)} → ${formatDate(item.period_end)}`,
+        `${state.locale === "en" ? "Expected" : "Attendu"}: ${currency(item.expected_amount, item.currency)}`,
+        `${state.locale === "en" ? "Received" : "Recu"}: ${currency(item.received_amount, item.currency)}`,
+        `${state.locale === "en" ? "Currency" : "Devise"}: ${item.currency}`
+      ],
+      chip(displayValue(item.status), "#299B8F"),
+      { type: "finance", id: item.id }
+    )
+  );
+
+  state.copilotMessages = state.copilotMessages.length > 0 ? state.copilotMessages : [
+    { role: "assistant", content: t("copilot.welcome") }
+  ];
+  renderCopilot();
+  switchSection(state.currentSection);
+}
+
+function updateSidebarActive() {
+  document.querySelectorAll(".side-btn[data-section], .side-item[data-section]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.section === state.currentSection);
+  });
+  // Also update avatar tooltip
+  const avatar = document.getElementById("avatar");
+  if (avatar && state.auth) {
+    avatar.title = `${state.auth.full_name} · ${state.auth.role}`;
+    avatar.textContent = initials(state.auth.full_name);
+  }
+  const userInfo = document.getElementById("sidebar-user-info");
+  if (userInfo && state.auth) {
+    userInfo.textContent = `${state.auth.full_name} · ${state.auth.role}`;
+  }
+}
+
+function renderGroupBadges() {
+  if (!state.dashboard) return;
+
+  const counts = {
+    dashboard: 0,
+    catalog: state.dashboard.works.length + state.dashboard.recordings.length + state.dashboard.tasks.filter(t => t.status !== "done").length,
+    contracts: state.dashboard.contracts.length,
+    marketing: state.dashboard.campaigns.length,
+    grants: state.dashboard.grants.length,
+    claims: state.dashboard.claims.filter(c => c.status !== "resolved").length,
+    finance: state.dashboard.finance.length
+  };
+
+  // Mettre à jour les badges dans la sidebar
+  for (const [group, count] of Object.entries(counts)) {
+    const badgeEl = document.getElementById(`badge-${group}`);
+    if (badgeEl) {
+      badgeEl.textContent = count > 0 ? count : "";
+    }
+  }
+
+  // Mettre à jour l'état actif des groupes
+  document.querySelectorAll(".nav-group").forEach((groupEl) => {
+    const group = groupEl.dataset.group;
+    const isActive = group === state.currentGroup;
+    groupEl.dataset.active = isActive ? "true" : "false";
+    const btn = groupEl.querySelector(".nav-group-btn");
+    if (btn) btn.classList.toggle("active", isActive);
+  });
+
+  // Mettre à jour les sous-items actifs
+  document.querySelectorAll(".nav-sub-item").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.section === state.currentSection);
+  });
+}
+
+function toggleNavGroup(group) {
+  const groupEl = document.querySelector(`.nav-group[data-group="${group}"]`);
+  if (!groupEl) return;
+
+  const isOpen = groupEl.classList.contains("open");
+  if (isOpen) {
+    groupEl.classList.remove("open");
+    state.openNavGroups.delete(group);
+  } else {
+    groupEl.classList.add("open");
+    state.openNavGroups.add(group);
+    // Naviguer vers la première section du groupe
+    const sections = GROUP_SECTIONS[group];
+    if (sections && sections.length > 0) {
+      state.currentGroup = group;
+      switchSection(sections[0]);
+    }
+  }
+  renderGroupBadges();
+}
+
+function toggleSidebar() {
+  state.sidebarExpanded = !state.sidebarExpanded;
+  const sidebar = document.getElementById("sidebar");
+  if (sidebar) {
+    sidebar.classList.toggle("collapsed", !state.sidebarExpanded);
+  }
+  localStorage.setItem("aria_sidebar_expanded", state.sidebarExpanded ? "1" : "0");
+}
+
+function restoreSidebarState() {
+  const saved = localStorage.getItem("aria_sidebar_expanded");
+  if (saved === "0") {
+    state.sidebarExpanded = false;
+    const sidebar = document.getElementById("sidebar");
+    if (sidebar) sidebar.classList.add("collapsed");
+  }
+}
+
+function toggleCopilot() {
+  const panel = document.querySelector(".copilot-panel");
+  const btn = document.getElementById("copilot-side-btn");
+  if (!panel) return;
+  const isOpen = panel.classList.contains("copilot-open");
+  panel.classList.toggle("copilot-open", !isOpen);
+  if (btn) btn.classList.toggle("active", !isOpen);
+}
+
+function renderModuleCard(key, desc, badge) {
+  const module = MODULES[key];
+  return `
+    <article class="module-card" tabindex="0" data-help-key="sections.${key === "campaign" ? "marketing" : key === "grant" ? "grants" : key === "contract" ? "contracts" : key === "task" ? "tasks" : key === "recording" ? "recordings" : key === "work" ? "works" : key === "claim" ? "claims" : key === "finance" ? "finance" : key}.nav" style="--accent-bg:${hexToRgba(module.color, 0.12)};--accent-border:${hexToRgba(module.color, 0.28)}">
+      <div class="module-top">
+        <div class="module-icon" style="color:${module.color}">
+          ${moduleGlyph(key)}
+        </div>
+        <button class="module-button" type="button" data-action="open-module" data-module="${escapeHtml(key)}">${state.locale === "en" ? "Open" : "Ouvrir"}</button>
+      </div>
+      <div>
+        <div class="module-name">${escapeHtml(moduleText(module.title))}</div>
+        <div class="module-desc">${escapeHtml(desc)}</div>
+      </div>
+      <div class="module-actions">
+        <span class="module-badge" style="border-color:${hexToRgba(module.color, 0.28)};background:${hexToRgba(module.color, 0.12)};color:${module.color}">${escapeHtml(badge)}</span>
+      </div>
+    </article>
+  `;
+}
+
+function renderSummaryCard(title, subtitle, chips) {
+  return `
+    <article class="list-card">
+      <div class="list-head">
+        <div>
+          <div class="list-title">${escapeHtml(title)}</div>
+          <div class="list-subtitle">${escapeHtml(subtitle)}</div>
+        </div>
+      </div>
+      <div class="meta">${chips.map((entry) => `<span class="chip">${escapeHtml(entry)}</span>`).join("")}</div>
+    </article>
+  `;
+}
+
+function renderAgenticCompanion() {
+  const enabled = Boolean(state.auth?.claude_chrome_enabled);
+  const acknowledged = Boolean(state.auth?.claude_chrome_acknowledged);
+  const siteApproved = Boolean(state.auth?.claude_chrome_site_approved);
+  const model = state.auth?.claude_chrome_model || "sonnet-4.6";
+  const permissionMode = state.auth?.claude_chrome_permission_mode || "ask_before_acting";
+  const statusKey = enabled
+    ? "agentic.chrome.status.enabled"
+    : acknowledged || siteApproved
+      ? "agentic.chrome.status.pending"
+      : "agentic.chrome.status.ready";
+
+  els.agenticCompanion.innerHTML = `
+    <article class="agentic-card" data-help-key="agentic.chromeCompanion">
+      <div class="agentic-head">
+        <div>
+          <div class="list-title">${escapeHtml(t("agentic.chrome.title"))}</div>
+          <div class="list-subtitle">${escapeHtml(t("agentic.chrome.subtitle"))}</div>
+        </div>
+        <span class="chip ${enabled ? "enabled" : ""}">${escapeHtml(t(statusKey))}</span>
+      </div>
+
+      <div class="agentic-banner">
+        <strong>${escapeHtml(t("agentic.chrome.beta.title"))}</strong>
+        <span>${escapeHtml(t("agentic.chrome.beta.copy"))}</span>
+      </div>
+
+      <div class="agentic-grid">
+        <div class="agentic-block">
+          <label>${escapeHtml(t("agentic.chrome.site"))}</label>
+          <div class="agentic-value">${escapeHtml(window.location.origin)}</div>
+        </div>
+        <div class="agentic-block">
+          <label>${escapeHtml(t("agentic.chrome.model"))}</label>
+          <select class="agentic-select" data-action-change="chrome-model">
+            <option value="sonnet-4.6" ${model === "sonnet-4.6" ? "selected" : ""}>Sonnet 4.6</option>
+            <option value="opus-4.6" ${model === "opus-4.6" ? "selected" : ""}>Opus 4.6</option>
+            <option value="haiku-4.5" ${model === "haiku-4.5" ? "selected" : ""}>Haiku 4.5</option>
+          </select>
+        </div>
+        <div class="agentic-block">
+          <label>${escapeHtml(t("agentic.chrome.permission"))}</label>
+          <select class="agentic-select" data-action-change="chrome-permission">
+            <option value="ask_before_acting" ${permissionMode === "ask_before_acting" ? "selected" : ""}>${escapeHtml(t("agentic.chrome.permission.ask"))}</option>
+            <option value="manual_only" ${permissionMode === "manual_only" ? "selected" : ""}>${escapeHtml(t("agentic.chrome.permission.manual"))}</option>
+          </select>
+        </div>
+        <div class="agentic-block">
+          <label>${escapeHtml(t("agentic.chrome.openShortcuts"))}</label>
+          <div class="agentic-value">⌘E</div>
+        </div>
+        <div class="agentic-block">
+          <label>${escapeHtml(t("agentic.chrome.extensionDetected"))}</label>
+          <div class="agentic-value" id="extension-status-val">${chromeExtensionDetected ? "✓ Détectée" : "○ Non détectée"}</div>
+        </div>
+      </div>
+
+      <div class="agentic-toggles">
+        <button class="agentic-toggle ${acknowledged ? "active" : ""}" type="button" data-action="toggle-chrome-ack" data-help-key="agentic.chromeAcknowledged">
+          ${escapeHtml(t("agentic.chrome.ack"))}
+        </button>
+        <button class="agentic-toggle ${siteApproved ? "active" : ""}" type="button" data-action="toggle-chrome-site" data-help-key="agentic.chromeApprovedSite">
+          ${escapeHtml(t("agentic.chrome.approved"))}
+        </button>
+      </div>
+
+      <div class="agentic-checklist">
+        <div class="agentic-check-item">${escapeHtml(t("agentic.chrome.checklist.install"))}</div>
+        <div class="agentic-check-item">${escapeHtml(t("agentic.chrome.checklist.site"))}</div>
+        <div class="agentic-check-item">${escapeHtml(t("agentic.chrome.checklist.mode"))}</div>
+        <div class="agentic-check-item">${escapeHtml(t("agentic.chrome.checklist.prompt"))}</div>
+      </div>
+
+      <div class="agentic-actions">
+        <button class="btn-primary" type="button" data-action="toggle-chrome-companion" data-help-key="agentic.chromeEnable">
+          ${escapeHtml(t(enabled ? "agentic.chrome.disable" : "agentic.chrome.enable"))}
+        </button>
+        <button class="btn-ghost" type="button" data-action="copy-chrome-prompt" data-help-key="agentic.chromePrompt">
+          ${escapeHtml(t("agentic.chrome.copyPrompt"))}
+        </button>
+        <button class="btn-ghost" type="button" data-action="open-chrome-product">
+          ${escapeHtml(t("agentic.chrome.openProduct"))}
+        </button>
+        <button class="btn-ghost" type="button" data-action="open-chrome-docs">
+          ${escapeHtml(t("agentic.chrome.openDocs"))}
+        </button>
+        <button class="btn-ghost" type="button" data-action="inject-chrome-context" data-help-key="agentic.chromePrompt">
+          ${escapeHtml(t("agentic.chrome.injectContext"))}
+        </button>
+        <button class="btn-ghost" type="button" data-action="open-chrome-panel">
+          ${escapeHtml(t("agentic.chrome.openPanel"))}
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+function listCard(title, subtitle, lines, badge, entity = null) {
+  const selectable = Boolean(entity?.type && entity?.id);
+  const selected = selectable && sameContext(state.copilotContextEntity, entity);
+  return `
+    <article
+      class="list-card ${selectable ? "selectable" : ""} ${selected ? "selected" : ""}"
+      ${selectable ? `tabindex="0" data-action="select-context" data-entity-type="${escapeHtml(entity.type)}" data-entity-id="${escapeHtml(entity.id)}"` : ""}
+    >
+      <div class="list-head">
+        <div>
+          <div class="list-title">${escapeHtml(title)}</div>
+          <div class="list-subtitle">${escapeHtml(subtitle)}</div>
+        </div>
+        ${badge}
+      </div>
+      <div class="meta">${lines.map((line) => `<span>${escapeHtml(line)}</span>`).join("")}</div>
+    </article>
+  `;
+}
+
+function renderCards(items, renderer) {
+  if (!items || items.length === 0) {
+    return `<div class="empty-state">${escapeHtml(t("states.empty"))}</div>`;
+  }
+  return items.map(renderer).join("");
+}
+
+function chip(text, color) {
+  return `<span class="chip" style="border-color:${hexToRgba(color, 0.35)};color:${color};background:${hexToRgba(color, 0.12)}">${escapeHtml(text)}</span>`;
+}
+
+function priorityColor(priority) {
+  const map = {
+    urgent: "#C44B30",
+    high: "#B04898",
+    medium: "#A67C2E",
+    low: "#299B8F"
+  };
+  return map[priority] || "#A67C2E";
+}
+
+function moduleGlyph(key) {
+  const icons = {
+    work: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>',
+    recording: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 3v5"></path></svg>',
+    task: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>',
+    contract: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+    campaign: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>',
+    grant: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>',
+    claim: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l18-5-5 18-2-7-7-2z"></path></svg>',
+    finance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"></path><path d="M7 14l4-4 3 3 5-7"></path></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>'
+  };
+  return icons[key] || icons.work;
+}
+
+function switchGroup(group) {
+  state.currentGroup = group;
+
+  // Pour dashboard (pas de sous-items), naviguer directement
+  if (group === "dashboard") {
+    switchSection("dashboard");
+    renderGroupBadges();
+    return;
+  }
+
+  // Ouvrir le groupe dans la sidebar
+  const groupEl = document.querySelector(`.nav-group[data-group="${group}"]`);
+  if (groupEl && !groupEl.classList.contains("open")) {
+    groupEl.classList.add("open");
+    state.openNavGroups.add(group);
+  }
+
+  const preferred = GROUP_SECTIONS[group]?.[0];
+  if (preferred) switchSection(preferred);
+  renderGroupBadges();
+}
+
+function updateBreadcrumb() {
+  if (!els.topbarBreadcrumb) return;
+  const groupLabel = document.querySelector(`.nav-group[data-group="${state.currentGroup}"] .nav-group-label`);
+  const sectionBtn = document.querySelector(`.nav-sub-item[data-section="${state.currentSection}"], .side-item[data-section="${state.currentSection}"]`);
+  const groupName = groupLabel?.textContent?.trim() || state.currentGroup;
+  const sectionLabelEl = sectionBtn?.querySelector(".side-label");
+  const sectionName = sectionLabelEl?.textContent?.trim() || sectionBtn?.textContent?.trim() || "";
+  if (state.currentSection === "dashboard") {
+    els.topbarBreadcrumb.innerHTML = `<span class="bc-item bc-active">Dashboard</span>`;
+  } else if (sectionName) {
+    els.topbarBreadcrumb.innerHTML = `<span class="bc-item">${escapeHtml(groupName)}</span><svg class="bc-sep" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 2 7 5 3 8"></polyline></svg><span class="bc-item bc-active">${escapeHtml(sectionName)}</span>`;
+  } else {
+    els.topbarBreadcrumb.innerHTML = `<span class="bc-item bc-active">${escapeHtml(groupName)}</span>`;
+  }
+}
+
+function switchSection(section) {
+  state.currentSection = section;
+  document.querySelectorAll(".detail-section").forEach((node) => node.classList.add("hidden"));
+  const target = document.getElementById(`${section}-section`);
+  if (target) {
+    target.classList.remove("hidden");
+  }
+  const derivedGroup = Object.entries(GROUP_SECTIONS).find(([, sections]) => sections.includes(section));
+  if (derivedGroup) {
+    state.currentGroup = derivedGroup[0];
+    renderGroupBadges();
+  }
+  // Mettre à jour les sous-items actifs
+  document.querySelectorAll(".nav-sub-item").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.section === section);
+  });
+  updateSidebarActive();
+  updateBreadcrumb();
+}
+
+function openModule(key) {
+  const module = MODULES[key];
+  if (!module) {
+    return;
+  }
+
+  if (module.roles && !module.roles.includes(state.auth.role)) {
+    showToast(t("toast.roleDenied"), true);
+    return;
+  }
+
+  state.currentModule = key;
+  els.modalTitle.textContent = moduleText(module.title);
+  els.modalDesc.textContent = moduleText(module.desc);
+  els.modalIcon.innerHTML = moduleGlyph(key);
+  els.modalIcon.style.background = hexToRgba(module.color, 0.12);
+  els.modalIcon.style.border = `1px solid ${hexToRgba(module.color, 0.32)}`;
+  els.modalIcon.style.color = module.color;
+  els.modalFeatures.innerHTML = moduleText(module.features)
+    .map(
+      (feature) => `
+        <div class="modal-feature">
+          <span class="modal-feature-dot" style="background:${module.color}"></span>
+          ${escapeHtml(feature)}
+        </div>
+      `
+    )
+    .join("");
+
+  els.moduleForm.innerHTML = `
+    <div class="form-grid">
+      ${module.fields.map((field) => renderField(field)).join("")}
+    </div>
+    <div class="form-actions">
+      <button class="btn-ghost" type="button" data-action="close-modal">${state.locale === "en" ? "Cancel" : "Annuler"}</button>
+      <button class="btn-primary" type="submit">${escapeHtml(moduleText(module.submitLabel))}</button>
+    </div>
+  `;
+
+  fillDefaults(key);
+  els.overlay.classList.add("show");
+}
+
+function renderField(field) {
+  const attrs = field.attributes
+    ? Object.entries(field.attributes)
+        .map(([key, value]) => `${key}="${escapeHtml(value)}"`)
+        .join(" ")
+    : "";
+
+  if (field.type === "select") {
+    return `
+      <div class="field ${field.full ? "full" : ""}">
+        <label for="${escapeHtml(field.name)}">${escapeHtml(tf(field.labelKey))}</label>
+        <select id="${escapeHtml(field.name)}" name="${escapeHtml(field.name)}" data-help-key="forms.${escapeHtml(state.currentModule)}.${escapeHtml(field.name)}" ${field.required ? "required" : ""}>
+          <option value="">${state.locale === "en" ? "Choose..." : "Choisir..."}</option>
+          ${field.options.map((option) => `<option value="${escapeHtml(option)}">${escapeHtml(displayValue(option))}</option>`).join("")}
+        </select>
+      </div>
+    `;
+  }
+
+  if (field.type === "dynamic-select") {
+    const options = getDynamicOptions(field.optionSource);
+    return `
+      <div class="field ${field.full ? "full" : ""}">
+        <label for="${escapeHtml(field.name)}">${escapeHtml(tf(field.labelKey))}</label>
+        <select id="${escapeHtml(field.name)}" name="${escapeHtml(field.name)}" data-help-key="forms.${escapeHtml(state.currentModule)}.${escapeHtml(field.name)}">
+          <option value="">${escapeHtml(tf(field.emptyLabelKey))}</option>
+          ${options.map((option) => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`).join("")}
+        </select>
+      </div>
+    `;
+  }
+
+  if (field.type === "textarea") {
+    return `
+      <div class="field ${field.full ? "full" : ""}">
+        <label for="${escapeHtml(field.name)}">${escapeHtml(tf(field.labelKey))}</label>
+        <textarea id="${escapeHtml(field.name)}" name="${escapeHtml(field.name)}" data-help-key="forms.${escapeHtml(state.currentModule)}.${escapeHtml(field.name)}" ${field.required ? "required" : ""}></textarea>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="field ${field.full ? "full" : ""}">
+      <label for="${escapeHtml(field.name)}">${escapeHtml(tf(field.labelKey))}</label>
+      <input
+        id="${escapeHtml(field.name)}"
+        name="${escapeHtml(field.name)}"
+        type="${escapeHtml(field.type)}"
+        data-help-key="forms.${escapeHtml(state.currentModule)}.${escapeHtml(field.name)}"
+        ${field.required ? "required" : ""}
+        ${attrs}
+      />
+    </div>
+  `;
+}
+
+function getDynamicOptions(source) {
+  if (!state.dashboard) {
+    return [];
+  }
+
+  if (source === "works") {
+    return state.dashboard.works.map((item) => ({
+      value: item.id,
+      label: `${item.title} · ${item.artist_name || (state.locale === "en" ? "no artist" : "sans artiste")}`
+    }));
+  }
+
+  if (source === "recordings") {
+    return state.dashboard.recordings.map((item) => ({
+      value: item.id,
+      label: `${item.title} · ${item.isrc || (state.locale === "en" ? "missing ISRC" : "ISRC manquant")}`
+    }));
+  }
+
+  return [];
+}
+
+function fillDefaults(key) {
+  if (!els.moduleForm.elements.locale) {
+    const hiddenLocale = document.createElement("input");
+    hiddenLocale.type = "hidden";
+    hiddenLocale.name = "locale";
+    hiddenLocale.value = state.locale;
+    els.moduleForm.appendChild(hiddenLocale);
+  }
+
+  if (key === "settings") {
+    const { label } = state.dashboard;
+    els.moduleForm.elements.manager.value = label.manager;
+    els.moduleForm.elements.agentStatus.value = label.agentStatus;
+    els.moduleForm.elements.model.value = label.model;
+    els.moduleForm.elements.modeBanner.value = label.modeBanner;
+  }
+
+  if (key === "task") {
+    els.moduleForm.elements.priority.value = "medium";
+    els.moduleForm.elements.status.value = "open";
+    els.moduleForm.elements.source.value = "agent";
+  }
+
+  if (key === "campaign") {
+    els.moduleForm.elements.status.value = "scheduled";
+    els.moduleForm.elements.dspDeliveryStatus.value = "pending";
+  }
+
+  if (key === "grant") {
+    els.moduleForm.elements.status.value = "identified";
+    els.moduleForm.elements.score.value = 50;
+    els.moduleForm.elements.awardedAmount.value = 0;
+  }
+
+  if (key === "claim") {
+    els.moduleForm.elements.status.value = "open";
+    els.moduleForm.elements.qualification.value = "review";
+  }
+
+  if (key === "finance") {
+    els.moduleForm.elements.currency.value = "EUR";
+    els.moduleForm.elements.status.value = "expected";
+  }
+
+  if (key === "work") {
+    els.moduleForm.elements.workType.value = "musical";
+    els.moduleForm.elements.status.value = "draft";
+    els.moduleForm.elements.society.value = "SACEM";
+    els.moduleForm.elements.publishingShare.value = 100;
+  }
+
+  if (key === "recording") {
+    els.moduleForm.elements.recordingType.value = "master";
+  }
+}
+
+function closeModal() {
+  state.currentModule = null;
+  els.overlay.classList.remove("show");
+  els.moduleForm.reset();
+}
+
+async function submitCurrentModule(formData) {
+  const module = MODULES[state.currentModule];
+  const payload = Object.fromEntries(formData.entries());
+  payload.locale = state.locale;
+  await request(module.endpoint, {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+  closeModal();
+  await loadDashboard();
+  showToast(t("toast.moduleSaved", { module: moduleText(module.title) }));
+}
+
+function claudeChromePrompt() {
+  return t("agentic.chrome.promptTemplate", {
+    origin: window.location.origin
+  });
+}
+
+async function updateClaudeChromeCompanion(payload) {
+  const current = state.auth || {};
+  const next = {
+    claudeChromeEnabled: payload.claudeChromeEnabled ?? current.claude_chrome_enabled,
+    claudeChromeAcknowledged: payload.claudeChromeAcknowledged ?? current.claude_chrome_acknowledged,
+    claudeChromeSiteApproved: payload.claudeChromeSiteApproved ?? current.claude_chrome_site_approved,
+    claudeChromeModel: payload.claudeChromeModel ?? current.claude_chrome_model ?? "sonnet-4.6",
+    claudeChromePermissionMode:
+      payload.claudeChromePermissionMode ?? current.claude_chrome_permission_mode ?? "ask_before_acting"
+  };
+
+  if (next.claudeChromeEnabled && !next.claudeChromeAcknowledged) {
+    showToast(t("toast.chromeNeedsAcknowledge"), true);
+    return;
+  }
+
+  if (next.claudeChromeEnabled && !next.claudeChromeSiteApproved) {
+    showToast(t("toast.chromeNeedsApprovedSite"), true);
+    return;
+  }
+
+  await saveUserPreferenceFields(next, "toast.chromeCompanionUpdated");
+}
+
+function setCopilotContext(entity) {
+  if (sameContext(state.copilotContextEntity, entity)) {
+    state.copilotContextEntity = null;
+    renderApp();
+    showToast(t("toast.copilotContextCleared"));
+    return;
+  }
+
+  state.copilotContextEntity = entity;
+  renderApp();
+  showToast(t("toast.copilotContext", { label: contextEntityLabel(entity) }));
+}
+
+function clearCopilotContext() {
+  if (!state.copilotContextEntity) {
+    return;
+  }
+  state.copilotContextEntity = null;
+  renderApp();
+  showToast(t("toast.copilotContextCleared"));
+}
+
+async function copyClaudeChromePrompt() {
+  await navigator.clipboard.writeText(claudeChromePrompt());
+  showToast(t("toast.chromePromptCopied"));
+}
+
+async function sendCopilotMessage(message) {
+  const input = message || els.copilotInput.value.trim();
+  if (!input || state.copilotBusy) {
+    return;
+  }
+
+  if (!message) {
+    els.copilotInput.value = "";
+    els.copilotInput.style.height = "38px";
+  }
+
+  state.copilotMessages.push({ role: "user", content: input });
+  state.copilotBusy = true;
+  renderCopilot();
+
+  try {
+    const response = await request("/api/copilot/messages", {
+      method: "POST",
+      body: JSON.stringify({
+        locale: state.locale,
+        section: state.currentSection,
+        contextEntity: state.copilotContextEntity,
+        history: state.copilotMessages.slice(-8).map((item) => ({
+          role: item.role === "assistant" ? "assistant" : "user",
+          content: item.content
+        })),
+        message: state.copilotMode !== "standard"
+          ? `[Mode: ${state.copilotMode === "search" ? "Recherche web" : state.copilotMode === "deep" ? "Recherche approfondie" : state.copilotMode}] ${input}`
+          : input
+      })
+    });
+
+    state.copilotMessages.push({ role: "assistant", content: response.reply });
+    if (response.taskCreatedId) {
+      await loadDashboard();
+    }
+  } finally {
+    state.copilotBusy = false;
+    renderCopilot();
+  }
+}
+
+function renderCopilot() {
+  const messages = state.copilotBusy
+    ? [...state.copilotMessages, { role: "assistant", content: t("copilot.thinking"), pending: true }]
+    : state.copilotMessages;
+
+  els.copilotContext.innerHTML = state.copilotContextEntity
+    ? `
+      <span class="copilot-context-label">${escapeHtml(t("copilot.context"))}</span>
+      <span class="copilot-context-value">${escapeHtml(contextEntityLabel(state.copilotContextEntity))}</span>
+      <button class="copilot-context-clear" type="button" data-action="clear-context">${escapeHtml(t("copilot.contextClear"))}</button>
+    `
+    : "";
+  els.copilotContext.classList.toggle("hidden", !state.copilotContextEntity);
+
+  els.copilotMessages.innerHTML = messages
+    .map(
+      (item) => `
+        <div class="message ${item.role === "assistant" ? "aria" : "user"}">
+          <div class="message-icon">${item.role === "assistant" ? "A" : "U"}</div>
+          <div class="message-bubble ${item.pending ? "pending" : ""}">${escapeHtml(item.content)}</div>
+        </div>
+      `
+    )
+    .join("");
+
+  els.copilotQuick.innerHTML = [
+    { key: "copilot.quick.works" },
+    { key: "copilot.quick.contracts" },
+    { key: "copilot.quick.grants" },
+    { key: "copilot.quick.claims" }
+  ]
+    .map(
+      (entry) => `
+        <button class="quick-chip" type="button" data-action="copilot-quick" data-prompt="${escapeHtml(t(entry.key))}">
+          ${escapeHtml(t(entry.key))}
+        </button>
+      `
+    )
+    .join("");
+
+  els.copilotInput.disabled = state.copilotBusy;
+  els.copilotSend.disabled = state.copilotBusy;
+  els.copilotMessages.scrollTop = els.copilotMessages.scrollHeight;
+}
+
+function clearCopilot() {
+  state.copilotMessages = [{ role: "assistant", content: t("copilot.welcome") }];
+  renderCopilot();
+}
+
+// ===== CLAUDE IN CHROME INTEGRATION =====
+
+function buildAriaContext() {
+  if (!state.dashboard || !state.auth) return null;
+  const { kpis, works, tasks, contracts, grants, claims, recordings } = state.dashboard;
+  return {
+    app: "ARIA Label Manager",
+    version: "2.0",
+    user: { name: state.auth.full_name, role: state.auth.role },
+    section: state.currentSection,
+    locale: state.locale,
+    kpis: {
+      works: works.length,
+      openTasks: kpis.openTasks,
+      urgentTasks: tasks.filter(t => t.priority === "urgent").length,
+      claimsToReview: kpis.claimsToReview,
+      expectedRoyalties: kpis.expectedRoyalties,
+      receivedRoyalties: kpis.receivedRoyalties
+    },
+    urgentItems: [
+      ...tasks.filter(t => t.priority === "urgent" && t.status !== "done").slice(0,3).map(t => ({type:"task", title: t.title, priority: t.priority})),
+      ...contracts.filter(c => c.status === "pending_signature").slice(0,2).map(c => ({type:"contract", title: c.title, status: c.status})),
+      ...claims.filter(c => c.qualification === "unauthorized" && c.status !== "resolved").slice(0,2).map(c => ({type:"claim", platform: c.platform, qualification: c.qualification}))
+    ],
+    instructions: state.locale === "fr"
+      ? `Tu es l'assistant IA de ${state.auth.full_name} sur ARIA Label Manager. Tu peux aider à gérer le catalogue musical, les contrats, les déclarations SACEM/SACD, les campagnes marketing et les royalties. Réponds en français sauf si demandé autrement.`
+      : `You are the AI assistant for ${state.auth.full_name} on ARIA Label Manager. You can help manage the music catalog, contracts, SACEM/SACD declarations, marketing campaigns and royalties. Reply in English unless asked otherwise.`,
+    timestamp: new Date().toISOString()
+  };
+}
+
+function injectContextForChromeExtension() {
+  const ctx = buildAriaContext();
+  if (!ctx) return false;
+
+  // Méthode 1: window variable (lue par l'extension via executeScript)
+  window[CHROME_EXTENSION_CONTEXT_KEY] = ctx;
+
+  // Méthode 2: meta tag lisible par l'extension
+  let metaTag = document.querySelector('meta[name="aria-context"]');
+  if (!metaTag) {
+    metaTag = document.createElement("meta");
+    metaTag.name = "aria-context";
+    document.head.appendChild(metaTag);
+  }
+  metaTag.content = JSON.stringify(ctx);
+
+  // Méthode 3: postMessage pour les extensions qui écoutent
+  window.postMessage({ type: "ARIA_CONTEXT_UPDATE", payload: ctx }, window.location.origin);
+
+  // Méthode 4: custom event
+  document.dispatchEvent(new CustomEvent("aria:context", { detail: ctx, bubbles: true }));
+
+  return true;
+}
+
+function detectChromeExtension() {
+  // Détection via attribut DOM injecté par l'extension Claude
+  const hasAttr = document.documentElement.hasAttribute("data-claude-chrome") ||
+    document.documentElement.hasAttribute("data-claude-extension");
+
+  // Détection via window global (injected by extension)
+  const hasWindow = typeof window.__claude_chrome__ !== "undefined" ||
+    typeof window.__claude_extension__ !== "undefined";
+
+  // Détection via présence du side panel
+  const hasSidePanel = Boolean(document.querySelector('[data-claude-panel]') ||
+    document.querySelector('.claude-panel') ||
+    document.querySelector('#claude-side-panel'));
+
+  return hasAttr || hasWindow || hasSidePanel;
+}
+
+function updateChromeIndicator() {
+  const indicator = document.getElementById("chrome-indicator");
+  const textEl = document.getElementById("chrome-indicator-text");
+  if (!indicator || !textEl) return;
+
+  const enabled = Boolean(state.auth?.claude_chrome_enabled);
+  const detected = chromeExtensionDetected;
+
+  if (enabled || detected) {
+    indicator.style.display = "flex";
+    if (detected) {
+      indicator.classList.add("active");
+      textEl.textContent = t("agentic.chrome.extensionDetected");
+    } else {
+      indicator.classList.remove("active");
+      textEl.textContent = enabled ? "Claude in Chrome activé" : "Claude in Chrome";
+    }
+  } else {
+    indicator.style.display = "none";
+  }
+}
+
+function startChromeExtensionDetection() {
+  if (chromeExtensionCheckInterval) return;
+
+  // Check immédiat
+  chromeExtensionDetected = detectChromeExtension();
+  updateChromeIndicator();
+
+  // Polling toutes les 3 secondes
+  chromeExtensionCheckInterval = setInterval(() => {
+    const wasDetected = chromeExtensionDetected;
+    chromeExtensionDetected = detectChromeExtension();
+
+    if (chromeExtensionDetected !== wasDetected) {
+      updateChromeIndicator();
+      if (chromeExtensionDetected) {
+        showToast(t("agentic.chrome.extensionDetected"));
+        // Auto-injecter le contexte quand l'extension est détectée
+        injectContextForChromeExtension();
+      }
+    }
+
+    // Toujours mettre à jour le contexte si l'extension est active
+    if (chromeExtensionDetected && state.dashboard) {
+      injectContextForChromeExtension();
+    }
+  }, 3000);
+}
+
+function stopChromeExtensionDetection() {
+  if (chromeExtensionCheckInterval) {
+    clearInterval(chromeExtensionCheckInterval);
+    chromeExtensionCheckInterval = null;
+  }
+}
+
+// Écouter les messages de l'extension Chrome
+window.addEventListener("message", (event) => {
+  if (event.origin !== window.location.origin) return;
+
+  if (event.data?.type === "CLAUDE_CHROME_READY") {
+    chromeExtensionDetected = true;
+    updateChromeIndicator();
+    injectContextForChromeExtension();
+    showToast(t("agentic.chrome.extensionDetected"));
+  }
+
+  if (event.data?.type === "CLAUDE_CHROME_ACTION") {
+    // L'extension demande une action
+    const action = event.data.action;
+    if (action === "navigate" && action.section) {
+      switchSection(action.section);
+    }
+    if (action === "open_module" && action.module) {
+      openModule(action.module);
+    }
+  }
+});
+
+async function bypassLogin() {
+  const data = await request("/api/auth/bypass", { method: "POST" });
+  state.auth = data.user;
+  state.csrfToken = data.csrfToken;
+  applyPreferences({
+    locale: data.user.preferred_locale || state.locale,
+    theme: data.user.preferred_theme || state.theme
+  });
+  els.authShell.classList.add("hidden");
+  els.appShell.classList.remove("hidden");
+  await loadDashboard();
+  showToast(t("toast.bypassSuccess"));
+  startChromeExtensionDetection();
+  injectContextForChromeExtension();
+}
+
+function showChromeToast(message) {
+  const toastEl = document.getElementById("chrome-toast");
+  const textEl = document.getElementById("chrome-toast-text");
+  if (!toastEl || !textEl) return;
+  textEl.textContent = message;
+  toastEl.style.display = "flex";
+  toastEl.classList.add("show");
+  setTimeout(() => {
+    toastEl.classList.remove("show");
+    setTimeout(() => { toastEl.style.display = "none"; }, 400);
+  }, 3000);
+}
+
+async function showHealth() {
+  const health = await request("/api/health");
+  showToast(t("toast.health", { service: health.service, mode: health.mode }));
+}
+
+document.addEventListener("mouseover", (event) => {
+  const target = event.target.closest("[data-help-key]");
+  if (!target) {
+    hideTooltip();
+    return;
+  }
+  showTooltip(target.dataset.helpKey, event);
+});
+
+document.addEventListener("mousemove", (event) => {
+  if (els.tooltip.classList.contains("on")) {
+    moveTooltip(event);
+  }
+});
+
+document.addEventListener("mouseout", (event) => {
+  if (event.target.closest("[data-help-key]")) {
+    hideTooltip();
+  }
+});
+
+document.addEventListener("focusin", (event) => {
+  const target = event.target.closest("[data-help-key]");
+  if (!target) {
+    return;
+  }
+  showTooltipAtElement(target.dataset.helpKey, target);
+});
+
+document.addEventListener("focusout", (event) => {
+  if (event.target.closest("[data-help-key]")) {
+    hideTooltip();
+  }
+});
+
+function setCopilotMode(mode) {
+  state.copilotMode = mode;
+  const badge = document.getElementById("copilot-mode-badge");
+  const labels = {
+    standard: "Standard",
+    search: "🌐 Recherche web",
+    deep: "🔬 Approfondie",
+    "generate-article": "✍ Article",
+    social: "📱 Réseaux"
+  };
+  if (badge) badge.textContent = labels[mode] || mode;
+  const menu = document.getElementById("copilot-menu");
+  if (menu) menu.style.display = "none";
+  state.copilotMenuOpen = false;
+  if (mode === "search") {
+    showToast("Mode : Recherche web activé");
+  } else if (mode === "deep") {
+    showToast("Mode : Recherche approfondie activée");
+  } else if (mode === "generate-article") {
+    switchSection("marketing-editor");
+  } else if (mode === "social") {
+    switchSection("social-media");
+  }
+}
+
+function toggleCopilotMenu() {
+  const menu = document.getElementById("copilot-menu");
+  if (!menu) return;
+  state.copilotMenuOpen = !state.copilotMenuOpen;
+  menu.style.display = state.copilotMenuOpen ? "block" : "none";
+}
+
+async function generateArticle() {
+  const type = document.getElementById("editor-article-type")?.value || "article";
+  const topic = document.getElementById("editor-topic")?.value || "";
+  const editor = document.getElementById("article-editor");
+  if (!editor) return;
+  if (!topic.trim()) { showToast("Entrez un sujet d'article.", true); return; }
+
+  const typeLabels = { article: "article de blog", newsletter: "newsletter", press: "communiqué de presse", bio: "biographie" };
+  const prompt = `Rédige un ${typeLabels[type] || type} complet et professionnel en français sur le sujet suivant pour un label de musique : "${topic}". Inclus un titre accrocheur, une introduction, des sections structurées, et une conclusion.`;
+
+  editor.value = "Génération en cours...";
+  try {
+    const csrfToken = state.auth?.csrfToken || state.csrfToken || document.querySelector('meta[name="csrf-token"]')?.content || "";
+    const resp = await fetch("/api/copilot/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
+      body: JSON.stringify({ message: prompt, context: null, history: [], locale: state.locale, section: "marketing-editor", contextEntity: null })
+    });
+    if (!resp.ok) throw new Error("Erreur API");
+    const data = await resp.json();
+    editor.value = data.reply || data.message || "Aucun contenu généré.";
+  } catch (e) {
+    editor.value = `# ${topic}\n\nContenu généré localement.\n\n[Connectez le backend pour la génération AI complète]`;
+  }
+}
+
+async function generateSocialPosts() {
+  const topic = document.getElementById("social-topic")?.value || "";
+  const grid = document.getElementById("social-posts-grid");
+  if (!grid) return;
+  if (!topic.trim()) { showToast("Entrez un sujet.", true); return; }
+
+  const checkedPlatforms = Array.from(document.querySelectorAll(".social-check input:checked")).map(i => i.value);
+  if (checkedPlatforms.length === 0) { showToast("Sélectionnez au moins une plateforme.", true); return; }
+
+  grid.innerHTML = '<div class="social-empty">Génération en cours...</div>';
+
+  const platformPrompts = {
+    instagram: "Post Instagram (max 150 mots, emojis, hashtags)",
+    twitter: "Tweet (max 280 caractères, percutant, hashtags)",
+    facebook: "Post Facebook (3-5 phrases, engageant, lien implicite)",
+    linkedin: "Post LinkedIn (professionnel, 100-150 mots, secteur musical)",
+    tiktok: "Caption TikTok (court, accrocheur, 50 mots max, emojis)"
+  };
+
+  const csrfToken = state.auth?.csrfToken || state.csrfToken || "";
+  const results = {};
+
+  for (const platform of checkedPlatforms) {
+    const prompt = `Génère un ${platformPrompts[platform]} en français pour le sujet : "${topic}". Label de musique.`;
+    try {
+      const resp = await fetch("/api/copilot/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
+        body: JSON.stringify({ message: prompt, context: null, history: [], locale: state.locale, section: "social-media", contextEntity: null })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        results[platform] = data.reply || data.message || "";
+      }
+    } catch {
+      results[platform] = `Post ${platform} pour : ${topic}`;
+    }
+  }
+
+  grid.innerHTML = checkedPlatforms.map(p => `
+    <div class="social-post-card">
+      <div class="social-post-header">
+        <span class="social-platform-tag">${p.charAt(0).toUpperCase() + p.slice(1)}</span>
+        <button class="btn-ghost mini-btn" onclick="navigator.clipboard.writeText(this.closest('.social-post-card').querySelector('.social-post-text').value)">Copier</button>
+      </div>
+      <textarea class="social-post-text" rows="5">${escapeHtml(results[p] || "")}</textarea>
+    </div>
+  `).join("");
+}
+
+function copyArticle() {
+  const editor = document.getElementById("article-editor");
+  if (!editor) return;
+  navigator.clipboard.writeText(editor.value).then(() => showToast("Article copié."));
+}
+
+function exportArticle() {
+  const editor = document.getElementById("article-editor");
+  if (!editor || !editor.value) return;
+  const blob = new Blob([editor.value], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "article-aria.txt";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.addEventListener("click", async (event) => {
+  const target = event.target.closest("[data-action], .auth-tab, .nav-sub-item[data-section]");
+  if (!target) {
+    if (event.target === els.overlay) {
+      closeModal();
+    }
+    if (!event.target.closest(".lang-selector")) {
+      closeLocaleMenus();
+    }
+    return;
+  }
+
+  if (target.classList.contains("auth-tab")) {
+    const showBootstrap = target.dataset.authTab === "bootstrap";
+    document.querySelectorAll(".auth-tab").forEach((node) => node.classList.toggle("active", node === target));
+    els.bootstrapPanel.classList.toggle("hidden", !showBootstrap);
+    els.loginPanel.classList.toggle("hidden", showBootstrap);
+    return;
+  }
+
+  if (target.dataset.section) {
+    switchSection(target.dataset.section);
+    return;
+  }
+
+  try {
+    switch (target.dataset.action) {
+      case "toggle-theme":
+        await updatePreference({ theme: state.theme === "light" ? "dark" : "light" });
+        break;
+      case "toggle-locale-menu":
+        closeLocaleMenus();
+        target.closest(".lang-selector")?.querySelector(".lang-menu")?.classList.toggle("open");
+        break;
+      case "set-locale":
+        closeLocaleMenus();
+        await updatePreference({ locale: target.dataset.locale });
+        break;
+      case "reload":
+        await loadDashboard();
+        showToast(t("toast.reloaded"));
+        break;
+      case "show-health":
+        await showHealth();
+        break;
+      case "switch-group":
+        switchGroup(target.dataset.group);
+        break;
+      case "open-module":
+        openModule(target.dataset.module);
+        break;
+      case "toggle-chrome-ack":
+        await updateClaudeChromeCompanion({
+          claudeChromeAcknowledged: !state.auth.claude_chrome_acknowledged,
+          claudeChromeEnabled: state.auth.claude_chrome_enabled && !state.auth.claude_chrome_acknowledged
+            ? false
+            : state.auth.claude_chrome_enabled
+        });
+        break;
+      case "toggle-chrome-site":
+        await updateClaudeChromeCompanion({
+          claudeChromeSiteApproved: !state.auth.claude_chrome_site_approved,
+          claudeChromeEnabled: state.auth.claude_chrome_enabled && !state.auth.claude_chrome_site_approved
+            ? false
+            : state.auth.claude_chrome_enabled
+        });
+        break;
+      case "toggle-chrome-companion":
+        await updateClaudeChromeCompanion({
+          claudeChromeEnabled: !state.auth.claude_chrome_enabled
+        });
+        break;
+      case "copy-chrome-prompt":
+        await copyClaudeChromePrompt();
+        break;
+      case "open-chrome-product":
+        window.open(CLAUDE_CHROME_PRODUCT_URL, "_blank", "noopener");
+        showToast(t("toast.chromeOpenDocs"));
+        break;
+      case "open-chrome-docs":
+        window.open(CLAUDE_CHROME_HELP_URL, "_blank", "noopener");
+        showToast(t("toast.chromeOpenDocs"));
+        break;
+      case "close-modal":
+        closeModal();
+        break;
+      case "logout":
+        await logout();
+        break;
+      case "clear-copilot":
+        clearCopilot();
+        break;
+      case "send-copilot":
+        await sendCopilotMessage();
+        break;
+      case "copilot-quick":
+        await sendCopilotMessage(target.dataset.prompt);
+        break;
+      case "select-context":
+        setCopilotContext({
+          type: target.dataset.entityType,
+          id: target.dataset.entityId
+        });
+        break;
+      case "clear-context":
+        clearCopilotContext();
+        break;
+      case "bypass-login":
+        await bypassLogin();
+        break;
+      case "inject-chrome-context":
+        injectContextForChromeExtension();
+        showToast(t("toast.contextInjected"));
+        break;
+      case "open-chrome-panel":
+        // Ouvre le side panel Claude via keyboard shortcut
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "e", metaKey: true, bubbles: true }));
+        showToast(t("agentic.chrome.openPanel"));
+        break;
+      case "toggle-nav-group":
+        toggleNavGroup(target.dataset.group);
+        break;
+      case "toggle-sidebar":
+        toggleSidebar();
+        break;
+      case "nav-section":
+        switchSection(target.dataset.section);
+        break;
+      case "toggle-copilot":
+        toggleCopilot();
+        break;
+      case "toggle-copilot-menu":
+        toggleCopilotMenu();
+        break;
+      case "set-copilot-mode":
+        setCopilotMode(target.dataset.mode);
+        break;
+      case "generate-article":
+        await generateArticle();
+        break;
+      case "generate-social-all":
+        await generateSocialPosts();
+        break;
+      case "copy-article":
+        copyArticle();
+        break;
+      case "export-article":
+        exportArticle();
+        break;
+      default:
+        break;
+    }
+  } catch (error) {
+    showToast(error.message, true);
+  }
+});
+
+document.addEventListener("change", async (event) => {
+  const target = event.target.closest("[data-action-change]");
+  if (!target) {
+    return;
+  }
+
+  try {
+    switch (target.dataset.actionChange) {
+      case "chrome-model":
+        await updateClaudeChromeCompanion({
+          claudeChromeModel: target.value
+        });
+        break;
+      case "chrome-permission":
+        await updateClaudeChromeCompanion({
+          claudeChromePermissionMode: target.value
+        });
+        break;
+      default:
+        break;
+    }
+  } catch (error) {
+    showToast(error.message, true);
+  }
+  // Media upload handler
+  if (event.target.id === "media-upload") {
+    const preview = document.getElementById("media-preview-row");
+    if (!preview) return;
+    const files = Array.from(event.target.files);
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const div = document.createElement("div");
+        div.className = "media-preview-item";
+        div.innerHTML = file.type.startsWith("image/")
+          ? `<img src="${e.target.result}" style="max-height:80px;border-radius:6px"><span style="font-size:10px">${escapeHtml(file.name)}</span>`
+          : `<div style="font-size:24px">🎥</div><span style="font-size:10px">${escapeHtml(file.name)}</span>`;
+        preview.appendChild(div);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+});
+
+els.loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  try {
+    await login(new FormData(event.currentTarget));
+  } catch (error) {
+    showToast(error.message, true);
+  }
+});
+
+els.bootstrapForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  try {
+    await bootstrapAdmin(new FormData(event.currentTarget));
+  } catch (error) {
+    showToast(error.message, true);
+  }
+});
+
+els.moduleForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  try {
+    await submitCurrentModule(new FormData(event.currentTarget));
+  } catch (error) {
+    showToast(error.message, true);
+  }
+});
+
+els.copilotInput.addEventListener("keydown", async (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    try {
+      await sendCopilotMessage();
+    } catch (error) {
+      showToast(error.message, true);
+    }
+  }
+});
+
+els.copilotInput.addEventListener("input", () => {
+  els.copilotInput.style.height = "38px";
+  els.copilotInput.style.height = `${Math.min(els.copilotInput.scrollHeight, 120)}px`;
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && els.overlay.classList.contains("show")) {
+    closeModal();
+  }
+
+  const targetCard = event.target.closest(".list-card.selectable");
+  if (targetCard && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    setCopilotContext({
+      type: targetCard.dataset.entityType,
+      id: targetCard.dataset.entityId
+    });
+  }
+});
+
+bootstrapAuthState().catch((error) => {
+  showToast(error.message, true);
+});
