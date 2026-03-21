@@ -32,14 +32,11 @@ function createApp(db, config) {
           connectSrc: ["'self'"],
           frameAncestors: ["'none'"],
           baseUri: ["'self'"],
-          formAction: ["'self'"]
+          formAction: ["'self'"],
+          upgradeInsecureRequests: null
         }
       },
-      hsts: {
-        maxAge: 31536000,
-        includeSubDomains: true,
-        preload: false
-      },
+      hsts: false,
       referrerPolicy: { policy: "strict-origin-when-cross-origin" },
       crossOriginEmbedderPolicy: false,
       crossOriginOpenerPolicy: { policy: "same-origin" }
