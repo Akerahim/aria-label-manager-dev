@@ -2677,6 +2677,15 @@ async function loadContacts() {
   try {
     const data = await apiGet(`/api/contacts?${params}`);
     renderContactsList(data.contacts || [], data.total || 0);
+    const statsEl = document.getElementById("contacts-stats");
+    if (statsEl) {
+      const total = data.total || 0;
+      const newsletter = (data.contacts || []).filter(c => c.subscribed_newsletter).length;
+      statsEl.innerHTML = `
+        <div class="report-stat" style="padding:8px 14px"><div class="report-stat-value">${total}</div><div class="report-stat-label">Total</div></div>
+        <div class="report-stat" style="padding:8px 14px"><div class="report-stat-value">${newsletter}</div><div class="report-stat-label">Newsletter</div></div>
+      `;
+    }
   } catch (e) { /* silent */ }
 }
 
@@ -2690,17 +2699,17 @@ function renderContactsList(contacts, total) {
     return;
   }
   list.innerHTML = contacts.map(c => `
-    <div class="contact-row" data-id="${c.id}">
-      <div class="contact-avatar">${(c.first_name[0]||"?")}${(c.last_name[0]||"")}</div>
+    <div class="contact-row" data-id="${escapeHtml(c.id)}">
+      <div class="contact-avatar">${escapeHtml((c.first_name||"?")[0])}${escapeHtml((c.last_name||"")[0])}</div>
       <div class="contact-info">
-        <div class="contact-name">${c.first_name} ${c.last_name}</div>
-        <div class="contact-meta">${c.email || ""}${c.company ? " · " + c.company : ""}${c.role ? " · " + c.role : ""}</div>
-        <div class="contact-tags">${JSON.parse(c.tags||"[]").map(t => `<span class="contact-tag">${t}</span>`).join("")}</div>
+        <div class="contact-name">${escapeHtml(c.first_name||"")} ${escapeHtml(c.last_name||"")}</div>
+        <div class="contact-meta">${escapeHtml(c.email || "")}${c.company ? " · " + escapeHtml(c.company) : ""}${c.role ? " · " + escapeHtml(c.role) : ""}</div>
+        <div class="contact-tags">${JSON.parse(c.tags||"[]").map(t => `<span class="contact-tag">${escapeHtml(t)}</span>`).join("")}</div>
       </div>
       <div class="contact-actions">
         ${c.subscribed_newsletter ? '<span class="contact-badge-newsletter">Newsletter</span>' : ""}
-        <button class="icon-btn" title="Éditer" onclick="openEditContact('${c.id}')">&#x270F;</button>
-        <button class="icon-btn" title="Supprimer" onclick="deleteContact('${c.id}')">&#x1F5D1;</button>
+        <button class="icon-btn" title="Éditer" onclick="openEditContact('${escapeHtml(c.id)}')">&#x270F;</button>
+        <button class="icon-btn" title="Supprimer" onclick="deleteContact('${escapeHtml(c.id)}')">&#x1F5D1;</button>
       </div>
     </div>
   `).join("");
@@ -2812,17 +2821,27 @@ async function importContactsFromCSV() {
 // ─── MAILING ────────────────────────────────────────────────
 async function loadCampaigns() {
   const data = await apiGet("/api/mailing/campaigns");
-  const list = document.getElementById("campaigns-list");
+  const list = document.getElementById("email-campaigns-list");
   if (!list) return;
+  const statsEl = document.getElementById("mailing-stats");
+  if (statsEl && Array.isArray(data)) {
+    const sent = data.filter(c => c.status === "sent").length;
+    const totalSent = data.reduce((s, c) => s + (c.sent_count || 0), 0);
+    statsEl.innerHTML = `
+      <div class="report-stat" style="padding:8px 14px"><div class="report-stat-value">${data.length}</div><div class="report-stat-label">Campagnes</div></div>
+      <div class="report-stat" style="padding:8px 14px"><div class="report-stat-value">${sent}</div><div class="report-stat-label">Envoyées</div></div>
+      <div class="report-stat" style="padding:8px 14px"><div class="report-stat-value">${totalSent}</div><div class="report-stat-label">Emails</div></div>
+    `;
+  }
   if (!data.length) { list.innerHTML = `<p class="empty-state">Aucune campagne.</p>`; return; }
   list.innerHTML = data.map(c => `
     <div class="contact-row">
       <div class="contact-info">
-        <div class="contact-name">${c.subject}</div>
-        <div class="contact-meta">${c.status} · ${c.sent_count} envoyés · ${new Date(c.created_at).toLocaleDateString("fr")}</div>
+        <div class="contact-name">${escapeHtml(c.subject)}</div>
+        <div class="contact-meta">${escapeHtml(c.status)} · ${c.sent_count || 0} envoyés · ${new Date(c.created_at).toLocaleDateString("fr")}</div>
       </div>
       <div class="contact-actions">
-        ${c.status === "draft" ? `<button class="btn-ghost" style="font-size:11px" onclick="sendCampaign('${c.id}')">Envoyer</button>` : ""}
+        ${c.status === "draft" ? `<button class="btn-ghost" style="font-size:11px" onclick="sendCampaign('${escapeHtml(c.id)}')">Envoyer</button>` : ""}
       </div>
     </div>
   `).join("");
@@ -2874,18 +2893,28 @@ async function loadInvoices() {
   const list = document.getElementById("invoices-list");
   if (!list) return;
   const rows = Array.isArray(data) ? data : [];
+  const statsEl = document.getElementById("invoices-stats");
+  if (statsEl) {
+    const totalAmount = rows.reduce((s, r) => s + Number(r.total || 0), 0);
+    const paidAmount = rows.filter(r => r.status === "paid").reduce((s, r) => s + Number(r.total || 0), 0);
+    statsEl.innerHTML = `
+      <div class="report-stat" style="padding:8px 14px"><div class="report-stat-value">${rows.length}</div><div class="report-stat-label">Factures</div></div>
+      <div class="report-stat" style="padding:8px 14px"><div class="report-stat-value">${totalAmount.toFixed(0)}€</div><div class="report-stat-label">Total</div></div>
+      <div class="report-stat" style="padding:8px 14px"><div class="report-stat-value">${paidAmount.toFixed(0)}€</div><div class="report-stat-label">Payé</div></div>
+    `;
+  }
   if (!rows.length) { list.innerHTML = `<p class="empty-state">Aucune facture.</p>`; return; }
   const statusColor = { draft:"#a1a1a5", sent:"#2a63a8", paid:"#1a7a5e", overdue:"#c44b30", cancelled:"#6b6b6f" };
   list.innerHTML = rows.map(inv => `
     <div class="contact-row">
       <div class="contact-info">
-        <div class="contact-name">${inv.invoice_number} — ${inv.contact_name||"Sans contact"}</div>
+        <div class="contact-name">${escapeHtml(inv.invoice_number)} — ${escapeHtml(inv.contact_name||"Sans contact")}</div>
         <div class="contact-meta">${new Date(inv.issue_date).toLocaleDateString("fr")} · Total : ${Number(inv.total).toFixed(2)} €</div>
       </div>
       <div class="contact-actions">
-        <span style="font-size:11px;color:${statusColor[inv.status]||"#a1a1a5"}">${inv.status.toUpperCase()}</span>
-        ${inv.status==="draft"?`<button class="btn-ghost" style="font-size:11px" onclick="markInvoiceSent('${inv.id}')">Marquer envoyée</button>`:""}
-        ${inv.status==="sent"?`<button class="btn-ghost" style="font-size:11px" onclick="markInvoicePaid('${inv.id}')">Marquer payée</button>`:""}
+        <span style="font-size:11px;color:${statusColor[inv.status]||"#a1a1a5"}">${escapeHtml((inv.status||"").toUpperCase())}</span>
+        ${inv.status==="draft"?`<button class="btn-ghost" style="font-size:11px" onclick="markInvoiceSent('${escapeHtml(inv.id)}')">Marquer envoyée</button>`:""}
+        ${inv.status==="sent"?`<button class="btn-ghost" style="font-size:11px" onclick="markInvoicePaid('${escapeHtml(inv.id)}')">Marquer payée</button>`:""}
       </div>
     </div>
   `).join("");
@@ -3037,12 +3066,12 @@ function renderMemoryList(entries) {
     <div class="contact-row" style="padding:10px 12px">
       <div class="contact-info">
         <div style="display:flex;gap:6px;align-items:center">
-          <span style="font-size:10px;font-family:var(--font-mono);color:${catColors[m.category]||"#a1a1a5"};text-transform:uppercase">${m.category}</span>
-          <span class="contact-name" style="font-size:13px">${m.title}</span>
+          <span style="font-size:10px;font-family:var(--font-mono);color:${catColors[m.category]||"#a1a1a5"};text-transform:uppercase">${escapeHtml(m.category)}</span>
+          <span class="contact-name" style="font-size:13px">${escapeHtml(m.title)}</span>
         </div>
-        <div class="contact-meta" style="font-size:12px;margin-top:2px">${m.content.substring(0,100)}${m.content.length>100?"...":""}</div>
+        <div class="contact-meta" style="font-size:12px;margin-top:2px">${escapeHtml((m.content||"").substring(0,100))}${(m.content||"").length>100?"...":""}</div>
       </div>
-      <button class="icon-btn" onclick="deleteMemoryEntry('${m.id}')" title="Supprimer">&#x1F5D1;</button>
+      <button class="icon-btn" onclick="deleteMemoryEntry('${escapeHtml(m.id)}')" title="Supprimer">&#x1F5D1;</button>
     </div>
   `).join("");
 }
@@ -3055,14 +3084,14 @@ function renderSkillsList(skills) {
     <div class="contact-row" style="padding:10px 12px">
       <div class="contact-info">
         <div style="display:flex;gap:6px;align-items:center">
-          <div class="contact-name" style="font-size:13px">${s.name}</div>
+          <div class="contact-name" style="font-size:13px">${escapeHtml(s.name)}</div>
           ${s.is_active ? '<span style="font-size:10px;color:#1a7a5e">Actif</span>' : '<span style="font-size:10px;color:#a1a1a5">Inactif</span>'}
         </div>
-        <div class="contact-meta" style="font-size:12px">${s.description}</div>
+        <div class="contact-meta" style="font-size:12px">${escapeHtml(s.description)}</div>
       </div>
       <div style="display:flex;gap:4px">
-        <button class="icon-btn" onclick="toggleSkill('${s.id}',${!s.is_active})" title="${s.is_active?"Désactiver":"Activer"}">${s.is_active?"&#x23F8;":"&#x25B6;"}</button>
-        <button class="icon-btn" onclick="deleteSkill('${s.id}')" title="Supprimer">&#x1F5D1;</button>
+        <button class="icon-btn" onclick="toggleSkill('${escapeHtml(s.id)}',${!s.is_active})" title="${s.is_active?"Désactiver":"Activer"}">${s.is_active?"&#x23F8;":"&#x25B6;"}</button>
+        <button class="icon-btn" onclick="deleteSkill('${escapeHtml(s.id)}')" title="Supprimer">&#x1F5D1;</button>
       </div>
     </div>
   `).join("");

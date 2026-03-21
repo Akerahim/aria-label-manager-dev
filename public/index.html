@@ -762,7 +762,7 @@
 
               <div class="list-card">
                 <div class="card-head"><span class="section-label">Campagnes email</span></div>
-                <div id="campaigns-list"></div>
+                <div id="email-campaigns-list"></div>
               </div>
 
               <div class="modal-overlay hidden" id="campaign-modal">
@@ -830,7 +830,7 @@
                       <button type="button" class="btn-ghost" style="margin-top:6px;font-size:12px" onclick="addInvoiceLine()">+ Ajouter une ligne</button>
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-                      <div class="field"><label>TVA (%)</label><input id="inv-vat" type="number" value="20" min="0" max="100" step="0.1"></div>
+                      <div class="field"><label>TVA (%)</label><input id="inv-vat" type="number" value="20" min="0" max="100" step="0.1" oninput="calcInvoiceTotal()"></div>
                       <div class="field"><label>Total TTC estimé</label><div id="inv-total-preview" style="padding:8px;font-size:16px;color:var(--gold);font-weight:700">0,00 €</div></div>
                     </div>
                     <div class="field"><label>Notes</label><textarea id="inv-notes" rows="2" placeholder="Conditions de paiement..."></textarea></div>
