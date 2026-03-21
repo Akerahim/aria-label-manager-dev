@@ -927,13 +927,21 @@
                 <strong>ARIA</strong>
                 <span id="copilot-subtitle"></span>
               </div>
-              <button class="icon-btn mini" type="button" data-action="clear-copilot" data-help-key="copilot.clear">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6l-1 14H6L5 6"></path>
-                  <path d="M10 11v6M14 11v6M9 6V4h6v2"></path>
-                </svg>
-              </button>
+              <div style="display:flex;gap:4px;align-items:center">
+                <button class="icon-btn mini" type="button" data-action="clear-copilot" title="Vider la conversation">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14H6L5 6"></path>
+                    <path d="M10 11v6M14 11v6M9 6V4h6v2"></path>
+                  </svg>
+                </button>
+                <button class="icon-btn mini" type="button" data-action="toggle-copilot" title="Fermer le chat">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
             </div>
             <div class="copilot-context hidden" id="copilot-context"></div>
             <div class="copilot-messages" id="copilot-messages"></div>
