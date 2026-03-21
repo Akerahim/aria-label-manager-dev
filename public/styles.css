@@ -2398,11 +2398,60 @@ button {
   transition: opacity 0.2s, height 0.2s, padding 0.2s;
 }
 
+/* Groupes collapsibles sidebar */
+.nav-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 12px 8px 4px;
+  color: rgba(255,255,255,0.35);
+  font-size: 10px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: color 0.2s;
+}
+.nav-group-toggle:hover { color: rgba(255,255,255,0.6); }
+.nav-group-arrow {
+  font-size: 10px;
+  transition: transform 0.25s ease;
+  display: inline-block;
+}
+.nav-group-items {
+  overflow: hidden;
+  max-height: 500px;
+  transition: max-height 0.3s ease, opacity 0.25s ease;
+  opacity: 1;
+}
+.nav-group:not(.open) .nav-group-items {
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-group:not(.open) .nav-group-arrow {
+  transform: rotate(-90deg);
+}
+
 .sidebar.collapsed .side-group-label {
   opacity: 0;
   height: 0;
   padding: 0;
   pointer-events: none;
+}
+.sidebar.collapsed .nav-group-toggle {
+  opacity: 0;
+  height: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.sidebar.collapsed .nav-group-items {
+  max-height: 500px !important;
+  opacity: 1 !important;
+  pointer-events: all !important;
 }
 
 /* Items de navigation */
@@ -3422,3 +3471,46 @@ button {
   box-shadow: 0 20px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(196,152,64,0.06);
   animation: sectionEnter 0.2s ease both;
 }
+
+/* ─── Cartes institutions / subventions ─────────────────────── */
+.grants-institutions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.grant-card {
+  display: block;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-decoration: none;
+  transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+.grant-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.grant-card--green:hover { border-color: #1a7a5e; }
+.grant-card-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.grant-card--green .grant-card-name { color: #1a7a5e; }
+.grant-card-desc {
+  font-size: 11.5px;
+  color: var(--text-soft);
+  line-height: 1.45;
+  margin-bottom: 6px;
+}
+.grant-card-url {
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+  color: var(--text-faint);
+}
+[data-theme="light"] .grant-card-name { color: #8b5e00; }
+[data-theme="light"] .grant-card--green .grant-card-name { color: #145c47; }
+[data-theme="light"] .grant-card-desc { color: var(--text-soft); }

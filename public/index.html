@@ -140,90 +140,105 @@
             <span class="side-label">Dashboard</span>
           </button>
 
-          <div class="side-group-label">Catalogue</div>
+          <div class="nav-group open" data-group="catalogue">
+            <button class="side-group-label nav-group-toggle" type="button" data-action="toggle-nav-group" data-group="catalogue">
+              Catalogue <span class="nav-group-arrow">▾</span>
+            </button>
+            <div class="nav-group-items">
+              <button class="side-item" type="button" data-action="nav-section" data-section="works" id="nav-btn-works" title="Oeuvres">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span class="side-label">Oeuvres</span>
+              </button>
+              <button class="side-item" type="button" data-action="nav-section" data-section="recordings" id="nav-btn-recordings" title="Masters">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="3" x2="12" y2="6"></line></svg>
+                <span class="side-label">Masters</span>
+              </button>
+              <button class="side-item" type="button" data-action="nav-section" data-section="tasks" id="nav-btn-tasks" title="Tâches">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                <span class="side-label">Tâches</span>
+              </button>
+            </div>
+          </div>
 
-          <button class="side-item" type="button" data-action="nav-section" data-section="works" id="nav-btn-works" title="Oeuvres">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-            <span class="side-label">Oeuvres</span>
-          </button>
+          <div class="nav-group open" data-group="droits">
+            <button class="side-group-label nav-group-toggle" type="button" data-action="toggle-nav-group" data-group="droits">
+              Droits &amp; Contrats <span class="nav-group-arrow">▾</span>
+            </button>
+            <div class="nav-group-items">
+              <button class="side-item" type="button" data-action="nav-section" data-section="contracts" id="nav-btn-contracts" title="Contrats">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span class="side-label">Contrats</span>
+              </button>
+            </div>
+          </div>
 
-          <button class="side-item" type="button" data-action="nav-section" data-section="recordings" id="nav-btn-recordings" title="Masters">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="3" x2="12" y2="6"></line></svg>
-            <span class="side-label">Masters</span>
-          </button>
+          <div class="nav-group open" data-group="marketing">
+            <button class="side-group-label nav-group-toggle" type="button" data-action="toggle-nav-group" data-group="marketing">
+              Marketing <span class="nav-group-arrow">▾</span>
+            </button>
+            <div class="nav-group-items">
+              <button class="side-item" type="button" data-action="nav-section" data-section="marketing" id="nav-btn-marketing" title="Campagnes">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+                <span class="side-label">Campagnes</span>
+              </button>
+              <button class="side-item" type="button" data-action="nav-section" data-section="marketing-editor" id="nav-btn-marketing-editor" title="Éditeur articles">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                <span class="side-label">Éditeur articles</span>
+              </button>
+              <button class="side-item" type="button" data-action="nav-section" data-section="social-media" id="nav-btn-social-media" title="Réseaux sociaux">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                <span class="side-label">Réseaux sociaux</span>
+              </button>
+            </div>
+          </div>
 
-          <button class="side-item" type="button" data-action="nav-section" data-section="tasks" id="nav-btn-tasks" title="Tâches">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-            <span class="side-label">Tâches</span>
-          </button>
+          <div class="nav-group open" data-group="crm">
+            <button class="side-group-label nav-group-toggle" type="button" data-action="toggle-nav-group" data-group="crm">
+              CRM &amp; Contacts <span class="nav-group-arrow">▾</span>
+            </button>
+            <div class="nav-group-items">
+              <button class="side-item" type="button" data-action="nav-section" data-section="contacts" id="nav-btn-contacts" title="Contacts">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <span class="side-label">Contacts</span>
+              </button>
+              <button class="side-item" type="button" data-action="nav-section" data-section="mailing" id="nav-btn-mailing" title="Mailing">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                <span class="side-label">Mailing</span>
+              </button>
+              <button class="side-item" type="button" data-action="nav-section" data-section="invoices" id="nav-btn-invoices" title="Factures">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <span class="side-label">Factures</span>
+              </button>
+              <button class="side-item" type="button" data-action="nav-section" data-section="company" id="nav-btn-company" title="Profil société">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <span class="side-label">Société</span>
+              </button>
+              <button class="side-item" type="button" data-action="nav-section" data-section="memory" id="nav-btn-memory" title="Mémoire &amp; Skills">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z"></path><path d="M12 6v6l4 2"></path></svg>
+                <span class="side-label">Mémoire &amp; Skills</span>
+              </button>
+            </div>
+          </div>
 
-          <div class="side-group-label">Droits &amp; Contrats</div>
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="contracts" id="nav-btn-contracts" title="Contrats">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-            <span class="side-label">Contrats</span>
-          </button>
-
-          <div class="side-group-label">Marketing</div>
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="marketing" id="nav-btn-marketing" title="Campagnes">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
-            <span class="side-label">Campagnes</span>
-          </button>
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="marketing-editor" id="nav-btn-marketing-editor" title="Éditeur articles">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-            <span class="side-label">Éditeur articles</span>
-          </button>
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="social-media" id="nav-btn-social-media" title="Réseaux sociaux">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-            <span class="side-label">Réseaux sociaux</span>
-          </button>
-
-          <div class="side-group-label">CRM &amp; Contacts</div>
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="contacts" id="nav-btn-contacts" title="Contacts">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-            <span class="side-label">Contacts</span>
-          </button>
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="mailing" id="nav-btn-mailing" title="Mailing">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-            <span class="side-label">Mailing</span>
-          </button>
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="invoices" id="nav-btn-invoices" title="Factures">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-            <span class="side-label">Factures</span>
-          </button>
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="company" id="nav-btn-company" title="Profil société">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-            <span class="side-label">Société</span>
-          </button>
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="memory" id="nav-btn-memory" title="Mémoire &amp; Skills">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z"></path><path d="M12 6v6l4 2"></path></svg>
-            <span class="side-label">Mémoire &amp; Skills</span>
-          </button>
-
-          <div class="side-group-label">Finance &amp; Subventions</div>
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="grants" id="nav-btn-grants" title="Subventions">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-            <span class="side-label">Subventions</span>
-          </button>
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="claims" id="nav-btn-claims" title="Claims">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-            <span class="side-label">Claims</span>
-          </button>
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="finance" id="nav-btn-finance" title="Finance">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"></path><path d="M7 14l4-4 3 3 5-7"></path></svg>
-            <span class="side-label">Finance</span>
-          </button>
+          <div class="nav-group open" data-group="finance">
+            <button class="side-group-label nav-group-toggle" type="button" data-action="toggle-nav-group" data-group="finance">
+              Finance &amp; Subventions <span class="nav-group-arrow">▾</span>
+            </button>
+            <div class="nav-group-items">
+              <button class="side-item" type="button" data-action="nav-section" data-section="grants" id="nav-btn-grants" title="Subventions">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                <span class="side-label">Subventions</span>
+              </button>
+              <button class="side-item" type="button" data-action="nav-section" data-section="claims" id="nav-btn-claims" title="Claims">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                <span class="side-label">Claims</span>
+              </button>
+              <button class="side-item" type="button" data-action="nav-section" data-section="finance" id="nav-btn-finance" title="Finance">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"></path><path d="M7 14l4-4 3 3 5-7"></path></svg>
+                <span class="side-label">Finance</span>
+              </button>
+            </div>
+          </div>
 
         </nav>
 
@@ -370,6 +385,84 @@
                 <button class="btn-ghost" type="button" data-action="open-module" data-module="grant" data-i18n="actions.add"></button>
               </div>
               <div class="data-list" id="grants-list"></div>
+
+              <!-- Annuaire institutions -->
+              <div style="margin-top:28px">
+                <div class="section-label" style="margin-bottom:14px">Organismes &amp; Sources de financement</div>
+
+                <div style="margin-bottom:10px;font-size:11px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-faint)">Droits &amp; Gestion collective</div>
+                <div class="grants-institutions-grid">
+                  <a class="grant-card" href="https://www.sacem.fr" target="_blank" rel="noopener">
+                    <div class="grant-card-name">SACEM</div>
+                    <div class="grant-card-desc">Auteurs, compositeurs, éditeurs musicaux</div>
+                    <div class="grant-card-url">sacem.fr →</div>
+                  </a>
+                  <a class="grant-card" href="https://www.adami.fr" target="_blank" rel="noopener">
+                    <div class="grant-card-name">ADAMI</div>
+                    <div class="grant-card-desc">Artistes interprètes — droits voisins</div>
+                    <div class="grant-card-url">adami.fr →</div>
+                  </a>
+                  <a class="grant-card" href="https://www.scpp.fr" target="_blank" rel="noopener">
+                    <div class="grant-card-name">SCPP</div>
+                    <div class="grant-card-desc">Producteurs phonographiques</div>
+                    <div class="grant-card-url">scpp.fr →</div>
+                  </a>
+                  <a class="grant-card" href="https://www.sppf.com" target="_blank" rel="noopener">
+                    <div class="grant-card-name">SPPF</div>
+                    <div class="grant-card-desc">Labels indépendants — aides à la production</div>
+                    <div class="grant-card-url">sppf.com →</div>
+                  </a>
+                  <a class="grant-card" href="https://www.spedidam.fr" target="_blank" rel="noopener">
+                    <div class="grant-card-name">SPEDIDAM</div>
+                    <div class="grant-card-desc">Musiciens interprètes accompagnateurs</div>
+                    <div class="grant-card-url">spedidam.fr →</div>
+                  </a>
+                  <a class="grant-card" href="https://www.sacd.fr" target="_blank" rel="noopener">
+                    <div class="grant-card-name">SACD</div>
+                    <div class="grant-card-desc">Œuvres audiovisuelles, clips, fictions</div>
+                    <div class="grant-card-url">sacd.fr →</div>
+                  </a>
+                  <a class="grant-card" href="https://www.scam.fr" target="_blank" rel="noopener">
+                    <div class="grant-card-name">SCAM</div>
+                    <div class="grant-card-desc">Documentaires, multimédia, photographie</div>
+                    <div class="grant-card-url">scam.fr →</div>
+                  </a>
+                </div>
+
+                <div style="margin:18px 0 10px;font-size:11px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--text-faint)">Financements publics</div>
+                <div class="grants-institutions-grid">
+                  <a class="grant-card grant-card--green" href="https://www.cnm.fr" target="_blank" rel="noopener">
+                    <div class="grant-card-name">CNM</div>
+                    <div class="grant-card-desc">Centre National de la Musique — production, export, innovation, tournées</div>
+                    <div class="grant-card-url">cnm.fr →</div>
+                  </a>
+                  <a class="grant-card grant-card--green" href="https://www.cnc.fr" target="_blank" rel="noopener">
+                    <div class="grant-card-name">CNC</div>
+                    <div class="grant-card-desc">Cinéma, audiovisuel, clips vidéo, productions</div>
+                    <div class="grant-card-url">cnc.fr →</div>
+                  </a>
+                  <a class="grant-card grant-card--green" href="https://www.bpifrance.fr" target="_blank" rel="noopener">
+                    <div class="grant-card-name">BPI France</div>
+                    <div class="grant-card-desc">Innovation, industries créatives, startups culturelles</div>
+                    <div class="grant-card-url">bpifrance.fr →</div>
+                  </a>
+                  <a class="grant-card grant-card--green" href="https://www.culture.gouv.fr/Regions" target="_blank" rel="noopener">
+                    <div class="grant-card-name">DRAC</div>
+                    <div class="grant-card-desc">Directions Régionales des Affaires Culturelles</div>
+                    <div class="grant-card-url">culture.gouv.fr →</div>
+                  </a>
+                  <a class="grant-card grant-card--green" href="https://www.fcm.fr" target="_blank" rel="noopener">
+                    <div class="grant-card-name">FCM</div>
+                    <div class="grant-card-desc">Fonds pour la Création Musicale — aide production</div>
+                    <div class="grant-card-url">fcm.fr →</div>
+                  </a>
+                  <a class="grant-card grant-card--green" href="https://www.ifcic.fr" target="_blank" rel="noopener">
+                    <div class="grant-card-name">IFCIC</div>
+                    <div class="grant-card-desc">Financement bancaire industries culturelles</div>
+                    <div class="grant-card-url">ifcic.fr →</div>
+                  </a>
+                </div>
+              </div>
             </section>
 
             <section class="section detail-section hidden" id="claims-section">
