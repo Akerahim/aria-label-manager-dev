@@ -140,9 +140,10 @@
             <span class="side-label">Dashboard</span>
           </button>
 
-          <div class="nav-group open" data-group="catalogue">
+          <div class="nav-group open" data-group="catalog">
             <button class="side-group-label nav-group-toggle" type="button" data-action="toggle-nav-group" data-group="catalogue">
               Catalogue <span class="nav-group-arrow">▾</span>
+
             </button>
             <div class="nav-group-items">
               <button class="side-item" type="button" data-action="nav-section" data-section="works" id="nav-btn-works" title="Oeuvres">
@@ -160,8 +161,8 @@
             </div>
           </div>
 
-          <div class="nav-group open" data-group="droits">
-            <button class="side-group-label nav-group-toggle" type="button" data-action="toggle-nav-group" data-group="droits">
+          <div class="nav-group open" data-group="contracts">
+            <button class="side-group-label nav-group-toggle" type="button" data-action="toggle-nav-group" data-group="contracts">
               Droits &amp; Contrats <span class="nav-group-arrow">▾</span>
             </button>
             <div class="nav-group-items">
@@ -177,6 +178,10 @@
               Marketing <span class="nav-group-arrow">▾</span>
             </button>
             <div class="nav-group-items">
+              <button class="side-item" type="button" data-action="nav-section" data-section="visuals" id="nav-btn-visuals" title="Visuels &amp; Smart URL">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span class="side-label">Visuels &amp; Smart URL</span>
+              </button>
               <button class="side-item" type="button" data-action="nav-section" data-section="marketing" id="nav-btn-marketing" title="Campagnes">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
                 <span class="side-label">Campagnes</span>
@@ -479,6 +484,97 @@
                 <button class="btn-ghost" type="button" data-action="open-module" data-module="finance" data-i18n="actions.add"></button>
               </div>
               <div class="data-list" id="finance-list"></div>
+            </section>
+
+            <!-- Section Visuels & Smart URL -->
+            <section class="section detail-section hidden" id="visuals-section">
+              <div class="section-header">
+                <div class="section-label">Visuels marketing &amp; Smart URL</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:4px">
+
+                <!-- Import / génération d'image -->
+                <div class="card" style="padding:20px">
+                  <div class="section-label" style="margin-bottom:12px">Image promotionnelle</div>
+                  <label class="btn-ghost" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-bottom:10px">
+                    📎 Importer une image
+                    <input type="file" id="visual-upload" accept="image/*" style="display:none" onchange="previewVisual(this)">
+                  </label>
+                  <div id="visual-preview" style="margin:10px 0;border-radius:8px;overflow:hidden;background:var(--surface-alt);min-height:120px;display:flex;align-items:center;justify-content:center;color:var(--text-faint);font-size:12px">
+                    Aperçu de l'image
+                  </div>
+                  <input id="visual-caption" type="text" class="field-input" placeholder="Légende ou texte sur l'image..." style="width:100%;margin-top:8px">
+                </div>
+
+                <!-- Générateur Smart URL -->
+                <div class="card" style="padding:20px">
+                  <div class="section-label" style="margin-bottom:12px">Générateur Smart URL</div>
+                  <div class="field" style="margin-bottom:10px">
+                    <label class="field-label">Titre de la sortie</label>
+                    <input id="smart-title" type="text" class="field-input" placeholder="Ex: Mon Single — Artiste">
+                  </div>
+                  <div class="field" style="margin-bottom:10px">
+                    <label class="field-label">Spotify</label>
+                    <input id="smart-spotify" type="url" class="field-input" placeholder="https://open.spotify.com/...">
+                  </div>
+                  <div class="field" style="margin-bottom:10px">
+                    <label class="field-label">YouTube</label>
+                    <input id="smart-youtube" type="url" class="field-input" placeholder="https://youtube.com/...">
+                  </div>
+                  <div class="field" style="margin-bottom:10px">
+                    <label class="field-label">Apple Music</label>
+                    <input id="smart-apple" type="url" class="field-input" placeholder="https://music.apple.com/...">
+                  </div>
+                  <div class="field" style="margin-bottom:10px">
+                    <label class="field-label">Deezer</label>
+                    <input id="smart-deezer" type="url" class="field-input" placeholder="https://deezer.com/...">
+                  </div>
+                  <button class="btn-primary" type="button" onclick="generateSmartUrl()" style="width:100%;margin-top:4px">✦ Générer Smart URL</button>
+                  <div id="smart-url-result" style="margin-top:12px;display:none">
+                    <div class="section-label" style="margin-bottom:6px">Ton Smart URL</div>
+                    <div style="display:flex;gap:8px;align-items:center">
+                      <input id="smart-url-output" type="text" class="field-input" readonly style="flex:1;font-family:var(--font-mono);font-size:12px">
+                      <button class="btn-ghost" onclick="copySmartUrl()" title="Copier">📋</button>
+                    </div>
+                    <div style="margin-top:10px;padding:10px;background:var(--surface-alt);border-radius:8px;font-size:12px;color:var(--text-soft)">
+                      <div style="font-weight:600;margin-bottom:6px;color:var(--text)" id="smart-page-title"></div>
+                      <div id="smart-page-links" style="display:flex;flex-direction:column;gap:4px"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Liens Plateformes Smart URL existants -->
+              <div style="margin-top:20px">
+                <div class="section-label" style="margin-bottom:12px">Plateformes de Smart Links</div>
+                <div class="grants-institutions-grid">
+                  <a class="grant-card" href="https://linkfire.com" target="_blank" rel="noopener">
+                    <div class="grant-card-name">Linkfire</div>
+                    <div class="grant-card-desc">Smart links, analytics, routing multi-plateformes</div>
+                    <div class="grant-card-url">linkfire.com →</div>
+                  </a>
+                  <a class="grant-card" href="https://feature.fm" target="_blank" rel="noopener">
+                    <div class="grant-card-name">Feature.fm</div>
+                    <div class="grant-card-desc">Smart links, pre-save, landing pages artiste</div>
+                    <div class="grant-card-url">feature.fm →</div>
+                  </a>
+                  <a class="grant-card" href="https://distrokid.com/hyperfollow" target="_blank" rel="noopener">
+                    <div class="grant-card-name">Hyperfollow</div>
+                    <div class="grant-card-desc">Pre-save gratuit via DistroKid</div>
+                    <div class="grant-card-url">distrokid.com →</div>
+                  </a>
+                  <a class="grant-card" href="https://www.songlink.io" target="_blank" rel="noopener">
+                    <div class="grant-card-name">Songlink / Odesli</div>
+                    <div class="grant-card-desc">Smart link gratuit depuis n'importe quelle URL musicale</div>
+                    <div class="grant-card-url">songlink.io →</div>
+                  </a>
+                  <a class="grant-card" href="https://toneden.io" target="_blank" rel="noopener">
+                    <div class="grant-card-name">ToneDen</div>
+                    <div class="grant-card-desc">FanLinks, pre-save, domaines personnalisés</div>
+                    <div class="grant-card-url">toneden.io →</div>
+                  </a>
+                </div>
+              </div>
             </section>
 
             <section class="section detail-section hidden" id="marketing-editor-section">

@@ -579,7 +579,7 @@ const GROUP_SECTIONS = {
   dashboard: ["dashboard"],
   catalog: ["works", "recordings", "tasks"],
   contracts: ["contracts"],
-  marketing: ["marketing", "marketing-editor", "social-media"],
+  marketing: ["marketing", "marketing-editor", "social-media", "visuals"],
   grants: ["grants"],
   claims: ["claims"],
   finance: ["finance"],
@@ -609,7 +609,7 @@ const state = {
   copilotContextEntity: null,
   copilotBusy: false,
   sidebarCollapsed: false,
-  openNavGroups: new Set(["dashboard"]),
+  openNavGroups: new Set(["dashboard","catalog","contracts","marketing","crm","finance","grants","claims","admin"]),
   copilotMode: "standard",
   copilotMenuOpen: false,
   sidebarExpanded: true
@@ -1404,7 +1404,6 @@ function renderGroupBadges() {
 function toggleNavGroup(group) {
   const groupEl = document.querySelector(`.nav-group[data-group="${group}"]`);
   if (!groupEl) return;
-
   const isOpen = groupEl.classList.contains("open");
   if (isOpen) {
     groupEl.classList.remove("open");
@@ -1412,12 +1411,6 @@ function toggleNavGroup(group) {
   } else {
     groupEl.classList.add("open");
     state.openNavGroups.add(group);
-    // Naviguer vers la première section du groupe
-    const sections = GROUP_SECTIONS[group];
-    if (sections && sections.length > 0) {
-      state.currentGroup = group;
-      switchSection(sections[0]);
-    }
   }
   renderGroupBadges();
 }
@@ -1433,11 +1426,15 @@ function toggleSidebar() {
 
 function restoreSidebarState() {
   const saved = localStorage.getItem("aria_sidebar_expanded");
-  if (saved === "0") {
-    state.sidebarExpanded = false;
-    const sidebar = document.getElementById("sidebar");
-    if (sidebar) sidebar.classList.add("collapsed");
-  }
+  // Toujours démarrer expanded pour éviter le mode bloqué
+  state.sidebarExpanded = saved !== "0";
+  const sidebar = document.getElementById("sidebar");
+  if (sidebar) sidebar.classList.toggle("collapsed", !state.sidebarExpanded);
+  // Ouvrir tous les groupes dans le DOM
+  state.openNavGroups.forEach(g => {
+    const el = document.querySelector(`.nav-group[data-group="${g}"]`);
+    if (el) el.classList.add("open");
+  });
 }
 
 function toggleCopilot() {
@@ -3126,6 +3123,53 @@ async function toggleSkill(id, active) {
 async function deleteSkill(id) {
   await apiRequest("DELETE", `/api/memory/skills/${id}`, {});
   loadMemory();
+}
+
+// ─── VISUELS & SMART URL ────────────────────────────────────
+function previewVisual(input) {
+  const preview = document.getElementById("visual-preview");
+  if (!preview || !input.files[0]) return;
+  const url = URL.createObjectURL(input.files[0]);
+  preview.innerHTML = `<img src="${url}" style="width:100%;height:200px;object-fit:cover;border-radius:8px">`;
+}
+
+function generateSmartUrl() {
+  const title = document.getElementById("smart-title")?.value.trim();
+  if (!title) { showToast("Saisis un titre de sortie.", true); return; }
+  const spotify = document.getElementById("smart-spotify")?.value.trim();
+  const youtube = document.getElementById("smart-youtube")?.value.trim();
+  const apple = document.getElementById("smart-apple")?.value.trim();
+  const deezer = document.getElementById("smart-deezer")?.value.trim();
+  if (!spotify && !youtube && !apple && !deezer) {
+    showToast("Ajoute au moins un lien de plateforme.", true); return;
+  }
+  // Génération d'une URL Odesli/Songlink gratuite depuis Spotify si disponible
+  const result = document.getElementById("smart-url-result");
+  const output = document.getElementById("smart-url-output");
+  const pageTitle = document.getElementById("smart-page-title");
+  const pageLinks = document.getElementById("smart-page-links");
+  const base = spotify
+    ? `https://song.link/s/${spotify.split("/track/")[1]?.split("?")[0] || ""}`
+    : `https://odesli.co`;
+  output.value = base || "https://song.link/";
+  pageTitle.textContent = title;
+  const links = [
+    { label: "🎵 Spotify", url: spotify },
+    { label: "▶️ YouTube", url: youtube },
+    { label: "🍎 Apple Music", url: apple },
+    { label: "💜 Deezer", url: deezer }
+  ].filter(l => l.url);
+  pageLinks.innerHTML = links.map(l =>
+    `<a href="${l.url}" target="_blank" style="color:var(--gold);text-decoration:none;font-size:12px">${l.label}</a>`
+  ).join("");
+  result.style.display = "block";
+  showToast("Smart URL générée !");
+}
+
+function copySmartUrl() {
+  const val = document.getElementById("smart-url-output")?.value;
+  if (!val) return;
+  navigator.clipboard.writeText(val).then(() => showToast("URL copiée !"));
 }
 
 // Fermeture des modales par ESC

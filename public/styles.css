@@ -2407,7 +2407,7 @@ button {
   background: none;
   border: none;
   cursor: pointer;
-  padding: 12px 8px 4px;
+  padding: 10px 8px 3px;
   color: rgba(255,255,255,0.35);
   font-size: 10px;
   font-family: var(--font-mono);
@@ -2417,17 +2417,20 @@ button {
 }
 .nav-group-toggle:hover { color: rgba(255,255,255,0.6); }
 .nav-group-arrow {
-  font-size: 10px;
+  font-size: 9px;
   transition: transform 0.25s ease;
   display: inline-block;
+  flex-shrink: 0;
+  margin-left: 4px;
 }
 .nav-group-items {
   overflow: hidden;
-  max-height: 500px;
-  transition: max-height 0.3s ease, opacity 0.25s ease;
+  max-height: 600px;
   opacity: 1;
+  transition: max-height 0.3s ease, opacity 0.2s ease;
 }
-.nav-group:not(.open) .nav-group-items {
+/* Groupe fermé — utiliser > pour ne pas affecter les enfants imbriqués */
+.nav-group:not(.open) > .nav-group-items {
   max-height: 0;
   opacity: 0;
   pointer-events: none;
@@ -2435,21 +2438,11 @@ button {
 .nav-group:not(.open) .nav-group-arrow {
   transform: rotate(-90deg);
 }
-
-.sidebar.collapsed .side-group-label {
-  opacity: 0;
-  height: 0;
-  padding: 0;
-  pointer-events: none;
-}
-.sidebar.collapsed .nav-group-toggle {
-  opacity: 0;
-  height: 0;
-  padding: 0;
-  pointer-events: none;
-}
-.sidebar.collapsed .nav-group-items {
-  max-height: 500px !important;
+/* Sidebar réduite : cacher les labels de groupe, toujours montrer les items */
+.sidebar.collapsed .side-group-label { display: none; }
+.sidebar.collapsed .nav-group-toggle { display: none; }
+.sidebar.collapsed .nav-group > .nav-group-items {
+  max-height: 600px !important;
   opacity: 1 !important;
   pointer-events: all !important;
 }
