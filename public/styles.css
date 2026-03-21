@@ -3560,3 +3560,54 @@ button {
 .report-stat { display: inline-flex; flex-direction: column; align-items: center; padding: 12px 20px; background: var(--surface-alt); border-radius: 10px; min-width: 100px; }
 .report-stat-value { font-size: 22px; font-weight: 700; color: var(--gold); }
 .report-stat-label { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px; }
+
+/* Agent vocal */
+.copilot-voice-btn {
+  background: none; border: none; color: var(--text-soft); cursor: pointer;
+  padding: 8px; border-radius: 8px; transition: color 0.2s, background 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.copilot-voice-btn:hover { color: var(--gold); background: var(--surface-alt); }
+.copilot-voice-btn.recording {
+  color: #e74c3c;
+  animation: pulseGlow 1s ease infinite;
+  background: rgba(231,76,60,0.1);
+}
+.copilot-tts-btn {
+  background: none; border: none; color: var(--text-faint); cursor: pointer;
+  padding: 2px 6px; border-radius: 4px; font-size: 14px; transition: color 0.2s;
+}
+.copilot-tts-btn:hover { color: var(--gold); }
+.copilot-tts-btn.speaking { color: var(--gold); animation: pulseGlow 1s ease infinite; }
+.voice-indicator {
+  display: none; align-items: center; gap: 6px;
+  padding: 6px 12px; background: rgba(231,76,60,0.1); border-radius: 8px;
+  color: #e74c3c; font-size: 11px; font-family: var(--font-mono);
+}
+.voice-indicator.active { display: flex; }
+
+/* ─── Mobile < 640px ───────────────────────────────────── */
+@media (max-width: 640px) {
+  .sidebar { position: fixed; left: -260px; top: 0; bottom: 0; width: 260px; z-index: 900; transition: left 0.3s ease; }
+  .sidebar.mobile-open { left: 0; }
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 899; }
+  .sidebar-overlay.active { display: block; }
+  .topbar { padding-left: 12px; }
+  .content-area { margin-left: 0 !important; }
+  .copilot-panel { width: 100% !important; right: 0 !important; }
+  .modal-card { width: 95% !important; max-width: 100% !important; margin: 10px; }
+  .section-header { flex-wrap: wrap; gap: 8px; }
+  .grants-institutions-grid { grid-template-columns: 1fr !important; }
+  .report-stat { min-width: 80px; padding: 8px 12px; }
+  .report-stat-value { font-size: 18px; }
+  .auth-shell { grid-template-columns: 1fr !important; padding: 16px; }
+  .nav-grp-hdr { padding: 8px 10px 3px; }
+  .mobile-menu-btn { display: flex !important; align-items: center; background: none; border: none; color: var(--text); cursor: pointer; padding: 4px; }
+}
+
+@media (max-width: 480px) {
+  .topbar { font-size: 12px; }
+  .section-label { font-size: 9px; }
+  .btn-primary, .btn-ghost { font-size: 12px; padding: 8px 14px; }
+  .card { padding: 12px !important; }
+}

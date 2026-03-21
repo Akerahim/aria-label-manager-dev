@@ -275,6 +275,9 @@
 
       <main class="main">
         <header class="topbar">
+          <button class="mobile-menu-btn" type="button" onclick="document.getElementById('sidebar').classList.toggle('mobile-open');document.querySelector('.sidebar-overlay')?.classList.toggle('active')" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
           <div class="topbar-breadcrumb" id="topbar-breadcrumb"></div>
           <div class="topbar-right">
             <div class="pill" data-help-key="topbar.agentStatus">
@@ -494,7 +497,7 @@
               <div class="section-header">
                 <div class="section-label">Visuels marketing &amp; Smart URL</div>
               </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:4px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:4px">
 
                 <!-- Import / génération d'image -->
                 <div class="card" style="padding:20px">
@@ -1020,6 +1023,14 @@
                 <span class="copilot-mode-badge" id="copilot-mode-badge">Standard</span>
               </div>
               <textarea id="copilot-input" class="copilot-input" rows="1" placeholder="Ecrivez a ARIA..."></textarea>
+              <button class="copilot-voice-btn" type="button" id="voice-btn" onclick="toggleVoiceInput()" title="Parler à ARIA">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="23"/>
+                  <line x1="8" y1="23" x2="16" y2="23"/>
+                </svg>
+              </button>
               <button class="copilot-send" type="button" data-action="send-copilot" data-help-key="copilot.send">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
               </button>
@@ -1050,5 +1061,6 @@
     <script src="/i18n.js" defer></script>
     <script src="/help.js" defer></script>
     <script src="/app.js" defer></script>
+  <div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('mobile-open');this.classList.remove('active')"></div>
   </body>
   </html>

@@ -1387,11 +1387,11 @@ function renderGroupBadges() {
   }
 
   // Mettre à jour l'état actif des groupes
-  document.querySelectorAll(".nav-group").forEach((groupEl) => {
-    const group = groupEl.dataset.group;
+  document.querySelectorAll(".nav-grp").forEach((groupEl) => {
+    const group = groupEl.dataset.grp;
     const isActive = group === state.currentGroup;
     groupEl.dataset.active = isActive ? "true" : "false";
-    const btn = groupEl.querySelector(".nav-group-btn");
+    const btn = groupEl.querySelector(".nav-grp-hdr");
     if (btn) btn.classList.toggle("active", isActive);
   });
 
@@ -1634,7 +1634,7 @@ function switchGroup(group) {
   }
 
   // Ouvrir le groupe dans la sidebar
-  const groupEl = document.querySelector(`.nav-group[data-group="${group}"]`);
+  const groupEl = document.querySelector(`.nav-grp[data-grp="${group}"]`);
   if (groupEl && !groupEl.classList.contains("open")) {
     groupEl.classList.add("open");
     state.openNavGroups.add(group);
@@ -1647,7 +1647,7 @@ function switchGroup(group) {
 
 function updateBreadcrumb() {
   if (!els.topbarBreadcrumb) return;
-  const groupLabel = document.querySelector(`.nav-group[data-group="${state.currentGroup}"] .nav-group-label`);
+  const groupLabel = document.querySelector(`.nav-grp[data-grp="${state.currentGroup}"] .nav-grp-hdr`);
   const sectionBtn = document.querySelector(`.nav-sub-item[data-section="${state.currentSection}"], .side-item[data-section="${state.currentSection}"]`);
   const groupName = groupLabel?.textContent?.trim() || state.currentGroup;
   const sectionLabelEl = sectionBtn?.querySelector(".side-label");
@@ -2002,6 +2002,7 @@ function renderCopilot() {
         <div class="message ${item.role === "assistant" ? "aria" : "user"}">
           <div class="message-icon">${item.role === "assistant" ? "A" : "U"}</div>
           <div class="message-bubble ${item.pending ? "pending" : ""}">${escapeHtml(item.content)}</div>
+          ${item.role === "assistant" && !item.pending ? '<button class="copilot-tts-btn" onclick="speakText(this.previousElementSibling.textContent)" title="Écouter">\uD83D\uDD0A</button>' : ""}
         </div>
       `
     )
@@ -2176,11 +2177,11 @@ window.addEventListener("message", (event) => {
   if (event.data?.type === "CLAUDE_CHROME_ACTION") {
     // L'extension demande une action
     const action = event.data.action;
-    if (action === "navigate" && action.section) {
-      switchSection(action.section);
+    if (action === "navigate" && event.data.section) {
+      switchSection(event.data.section);
     }
-    if (action === "open_module" && action.module) {
-      openModule(action.module);
+    if (action === "open_module" && event.data.module) {
+      openModule(event.data.module);
     }
   }
 });
@@ -3341,6 +3342,109 @@ function printReport() {
   win.document.write(`<html><head><title>Rapport ARIA</title><style>body{font-family:system-ui;padding:30px;color:#1a1612}table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}th{text-align:left;padding:8px;border-bottom:2px solid #e4ddd2;font-size:10px;text-transform:uppercase;color:#5c4f3e}td{padding:6px 8px;border-bottom:1px solid #ede8df}h3{margin:16px 0 6px;font-size:14px}.report-stat{display:inline-flex;flex-direction:column;align-items:center;padding:12px 20px;background:#f8f5ef;border-radius:10px;margin:4px}.report-stat-value{font-size:22px;font-weight:700;color:#8b5e00}.report-stat-label{font-size:10px;color:#5c4f3e;text-transform:uppercase}</style></head><body><h1 style="color:#8b5e00">ARIA Label Manager — Rapport</h1>${content.innerHTML}</body></html>`);
   win.document.close();
   win.print();
+}
+
+// ─── AGENT VOCAL IA — STT / TTS BIDIRECTIONNEL ─────────────
+let voiceRecognition = null;
+let voiceIsRecording = false;
+let voiceSynthesis = window.speechSynthesis;
+
+function toggleVoiceInput() {
+  if (voiceIsRecording) {
+    stopVoiceInput();
+  } else {
+    startVoiceInput();
+  }
+}
+
+function startVoiceInput() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showToast("La reconnaissance vocale n'est pas supportée par ce navigateur. Utilisez Chrome ou Edge.", true);
+    return;
+  }
+  voiceRecognition = new SpeechRecognition();
+  voiceRecognition.lang = state.locale === "fr" ? "fr-FR" : "en-US";
+  voiceRecognition.continuous = true;
+  voiceRecognition.interimResults = true;
+
+  const btn = document.getElementById("voice-btn");
+  const input = document.getElementById("copilot-input");
+
+  voiceRecognition.onstart = () => {
+    voiceIsRecording = true;
+    if (btn) btn.classList.add("recording");
+    showToast("\uD83C\uDF99\uFE0F Écoute en cours... Parlez à ARIA");
+  };
+
+  voiceRecognition.onresult = (event) => {
+    let transcript = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    if (input) input.value = transcript;
+  };
+
+  voiceRecognition.onerror = (event) => {
+    console.error("Voice error:", event.error);
+    if (event.error === "not-allowed") {
+      showToast("Accès au micro refusé. Autorisez le micro dans les paramètres du navigateur.", true);
+    }
+    stopVoiceInput();
+  };
+
+  voiceRecognition.onend = () => {
+    if (voiceIsRecording) {
+      // Si on était en mode continu et ça s'arrête, on envoie le message
+      const input = document.getElementById("copilot-input");
+      if (input && input.value.trim()) {
+        // Soumettre automatiquement le message après fin de la dictée
+        const sendBtn = document.querySelector('[data-action="send-copilot"]');
+        if (sendBtn) sendBtn.click();
+      }
+    }
+    stopVoiceInput();
+  };
+
+  voiceRecognition.start();
+}
+
+function stopVoiceInput() {
+  voiceIsRecording = false;
+  const btn = document.getElementById("voice-btn");
+  if (btn) btn.classList.remove("recording");
+  if (voiceRecognition) {
+    try { voiceRecognition.stop(); } catch(_) {}
+    voiceRecognition = null;
+  }
+}
+
+function speakText(text) {
+  if (!voiceSynthesis) { showToast("Synthèse vocale non supportée.", true); return; }
+  // Stopper toute lecture en cours
+  voiceSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = state.locale === "fr" ? "fr-FR" : "en-US";
+  utterance.rate = 1.0;
+  utterance.pitch = 1.0;
+
+  // Chercher une voix française naturelle
+  const voices = voiceSynthesis.getVoices();
+  const frVoice = voices.find(v => v.lang.startsWith("fr") && v.name.includes("Google"))
+    || voices.find(v => v.lang.startsWith("fr"))
+    || voices[0];
+  if (frVoice) utterance.voice = frVoice;
+
+  utterance.onstart = () => {
+    document.querySelectorAll(".copilot-tts-btn.speaking").forEach(b => b.classList.remove("speaking"));
+  };
+
+  voiceSynthesis.speak(utterance);
+}
+
+function stopSpeaking() {
+  if (voiceSynthesis) voiceSynthesis.cancel();
 }
 
 // Fermeture des modales par ESC
