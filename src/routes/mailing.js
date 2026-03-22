@@ -36,7 +36,7 @@ function buildMailingRouter(db) {
   }));
 
   // Prévisualiser les destinataires
-  router.post("/campaigns/:id/preview-recipients", verifyCsrf, asyncHandler(async (req, res) => {
+  router.post("/campaigns/:id/preview-recipients", verifyCsrf, requireRole(["admin", "manager"]), asyncHandler(async (req, res) => {
     const campaign = await db.query("SELECT * FROM email_campaigns WHERE id = $1 LIMIT 1", [req.params.id]);
     if (!campaign.rows[0]) throw new HttpError(404, "Campaign not found");
     const tags = JSON.parse(campaign.rows[0].target_tags || "[]");

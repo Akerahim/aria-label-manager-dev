@@ -1,9 +1,10 @@
 const express = require("express");
 const { z } = require("zod");
 const { asyncHandler } = require("../lib/http");
-const { requireAuth } = require("../middleware/auth");
+const { requireAuth, requireRole } = require("../middleware/auth");
 const { verifyCsrf } = require("../middleware/csrf");
 const { createId } = require("../lib/ids");
+const { findUserById } = require("../services/repository");
 
 const contactSchema = z.object({
   firstName: z.string().max(100).optional().or(z.literal("")),
@@ -21,6 +22,10 @@ const contactSchema = z.object({
 function buildContactsRouter(db) {
   const router = express.Router();
   router.use(requireAuth);
+  router.use(asyncHandler(async (req, _res, next) => {
+    req.currentUser = req.session.userId ? await findUserById(db, req.session.userId) : null;
+    next();
+  }));
 
   router.get("/", asyncHandler(async (req, res) => {
     const { search, tag, page = 1, limit = 50 } = req.query;
@@ -51,7 +56,7 @@ function buildContactsRouter(db) {
     res.status(201).json({ ok: true, id });
   }));
 
-  router.put("/:id", verifyCsrf, asyncHandler(async (req, res) => {
+  router.put("/:id", verifyCsrf, requireRole(["admin", "manager"]), asyncHandler(async (req, res) => {
     const p = contactSchema.partial().parse(req.body);
     await db.query(`
       UPDATE contacts SET
@@ -71,7 +76,7 @@ function buildContactsRouter(db) {
     res.json({ ok: true });
   }));
 
-  router.delete("/:id", verifyCsrf, asyncHandler(async (req, res) => {
+  router.delete("/:id", verifyCsrf, requireRole(["admin", "manager"]), asyncHandler(async (req, res) => {
     await db.query("DELETE FROM contacts WHERE id = $1", [req.params.id]);
     res.json({ ok: true });
   }));
@@ -84,7 +89,7 @@ function buildContactsRouter(db) {
     res.json(r.rows[0]);
   }));
 
-  router.post("/import", verifyCsrf, asyncHandler(async (req, res) => {
+  router.post("/import", verifyCsrf, requireRole(["admin", "manager"]), asyncHandler(async (req, res) => {
     const { rows, source = "import" } = req.body;
     if (!Array.isArray(rows) || rows.length === 0) {
       return res.status(400).json({ error: "rows array required" });

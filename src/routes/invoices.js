@@ -1,7 +1,7 @@
 const express = require("express");
 const { z } = require("zod");
 const { asyncHandler, HttpError } = require("../lib/http");
-const { requireAuth } = require("../middleware/auth");
+const { requireAuth, requireRole } = require("../middleware/auth");
 const { verifyCsrf } = require("../middleware/csrf");
 const { createId } = require("../lib/ids");
 
@@ -45,7 +45,7 @@ function buildInvoicesRouter(db) {
     res.json(r.rows);
   }));
 
-  router.post("/", verifyCsrf, asyncHandler(async (req, res) => {
+  router.post("/", verifyCsrf, requireRole(["admin", "manager"]), asyncHandler(async (req, res) => {
     const p = invoiceSchema.parse(req.body);
     const subtotal = p.lines.reduce((s, l) => s + l.quantity * l.unit_price, 0);
     const vatAmount = +(subtotal * p.vatRate / 100).toFixed(2);
@@ -68,13 +68,13 @@ function buildInvoicesRouter(db) {
     res.status(201).json({ ok: true, id, invoiceNumber, total });
   }));
 
-  router.patch("/:id/status", verifyCsrf, asyncHandler(async (req, res) => {
+  router.patch("/:id/status", verifyCsrf, requireRole(["admin", "manager"]), asyncHandler(async (req, res) => {
     const { status } = z.object({ status: z.enum(["draft","sent","paid","overdue","cancelled"]) }).parse(req.body);
     await db.query("UPDATE invoices SET status=$1, updated_at=NOW() WHERE id=$2", [status, req.params.id]);
     res.json({ ok: true });
   }));
 
-  router.delete("/:id", verifyCsrf, asyncHandler(async (req, res) => {
+  router.delete("/:id", verifyCsrf, requireRole(["admin", "manager"]), asyncHandler(async (req, res) => {
     const r = await db.query("SELECT status FROM invoices WHERE id=$1 LIMIT 1", [req.params.id]);
     if (!r.rows[0]) throw new HttpError(404, "Invoice not found");
     if (r.rows[0].status !== "draft") throw new HttpError(409, "Only draft invoices can be deleted");

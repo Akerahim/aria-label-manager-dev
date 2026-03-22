@@ -1,6 +1,6 @@
 const express = require("express");
 const { asyncHandler } = require("../lib/http");
-const { requireAuth } = require("../middleware/auth");
+const { requireAuth, requireRole } = require("../middleware/auth");
 
 function buildReportsRouter(db) {
   const router = express.Router();
@@ -34,7 +34,7 @@ function buildReportsRouter(db) {
   }));
 
   // Rapport financier
-  router.get("/financial", asyncHandler(async (_req, res) => {
+  router.get("/financial", requireRole(["admin", "manager"]), asyncHandler(async (_req, res) => {
     const [invoices, grants, royalties] = await Promise.all([
       db.query("SELECT id, invoice_number, status, issue_date, due_date, subtotal, vat_amount, total, contact_snapshot FROM invoices ORDER BY issue_date DESC LIMIT 50"),
       db.query("SELECT id, name, organization, status, requested_amount, awarded_amount, deadline FROM grants ORDER BY deadline DESC LIMIT 50"),

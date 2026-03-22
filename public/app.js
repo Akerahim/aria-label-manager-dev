@@ -577,7 +577,7 @@ const VALUE_LABELS = {
 
 const GROUP_SECTIONS = {
   dashboard: ["dashboard"],
-  catalog: ["works", "recordings", "tasks"],
+  catalog: ["works", "recordings", "tasks", "declarations"],
   contracts: ["contracts"],
   marketing: ["marketing", "marketing-editor", "social-media", "visuals"],
   crm: ["contacts", "mailing", "invoices", "company", "memory"],
@@ -592,6 +592,18 @@ const GROUP_LABELS = {
   crm: "CRM & Contacts",
   finance: "Finance & Subventions"
 };
+
+const SOCIETIES = [
+  { id: "SACEM",    name: "SACEM",    full: "Société des Auteurs, Compositeurs et Éditeurs de Musique", type: "Publishing", scope: "Œuvres musicales", color: "#1a6fb5", portal: "https://www.sacem.fr", search: "https://repertoire.sacem.fr" },
+  { id: "SPPF",     name: "SPPF",     full: "Société Civile des Producteurs de Phonogrammes en France", type: "Droits voisins", scope: "Producteurs indépendants", color: "#6b3fa0", portal: "https://www.sppf.com", search: "https://www.sppf.com" },
+  { id: "SCPP",     name: "SCPP",     full: "Société Civile des Producteurs Phonographiques", type: "Droits voisins", scope: "Producteurs (majors)", color: "#0f7b6c", portal: "https://www.scpp.fr", search: "https://www.scpp.fr" },
+  { id: "SPEDIDAM", name: "SPEDIDAM", full: "Société de Perception et Distribution des Droits des Artistes Interprètes", type: "Droits voisins", scope: "Artistes interprètes", color: "#c0392b", portal: "https://www.spedidam.fr", search: "https://www.spedidam.fr" },
+  { id: "ADAMI",    name: "ADAMI",    full: "Société pour l'Administration des Droits des Artistes et Musiciens Interprètes", type: "Droits voisins", scope: "Musiciens interprètes", color: "#e67e22", portal: "https://www.adami.fr", search: "https://www.adami.fr" },
+  { id: "SACD",     name: "SACD",     full: "Société des Auteurs et Compositeurs Dramatiques", type: "Publishing", scope: "Audiovisuel / dramatique", color: "#8e44ad", portal: "https://www.sacd.fr", search: "https://www.sacd.fr" },
+  { id: "ANGOA",    name: "ANGOA",    full: "Agence pour la Gestion des Droits des Œuvres Audiovisuelles", type: "Droits voisins", scope: "Œuvres audiovisuelles", color: "#27ae60", portal: "https://www.angoa.fr", search: "https://www.angoa.fr" },
+  { id: "PROCIREP", name: "PROCIREP", full: "Société des Producteurs de Cinéma et Télévision", type: "Droits voisins", scope: "Producteurs ciné/TV", color: "#2980b9", portal: "https://www.procirep.fr", search: "https://www.procirep.fr" },
+  { id: "CNM",      name: "CNM",      full: "Centre National de la Musique", type: "Financement", scope: "Aides & subventions musique", color: "#d35400", portal: "https://cnm.fr", search: "https://cnm.fr" }
+];
 
 const CLAUDE_CHROME_PRODUCT_URL = "https://claude.ai/chrome";
 const CLAUDE_CHROME_HELP_URL = "https://support.claude.com/fr/articles/12012173-demarrage-avec-claude-dans-chrome";
@@ -1689,6 +1701,7 @@ function switchSection(section) {
   if (section === "invoices") loadInvoices();
   if (section === "company") loadCompanyProfile();
   if (section === "memory") loadMemory();
+  if (section === "declarations") loadDeclarations();
 }
 
 function openModule(key) {
@@ -2405,11 +2418,6 @@ document.addEventListener("click", async (event) => {
     return;
   }
 
-  if (target.dataset.section) {
-    switchSection(target.dataset.section);
-    return;
-  }
-
   try {
     switch (target.dataset.action) {
       case "toggle-theme":
@@ -2564,7 +2572,12 @@ document.addEventListener("click", async (event) => {
       case "open-add-skill":
         openAddSkill();
         break;
+      case "open-add-declaration":
+        openDeclarationModal();
+        break;
       default:
+        // Fallback: elements with data-section but no specific action handler
+        if (target.dataset.section) switchSection(target.dataset.section);
         break;
     }
   } catch (error) {
@@ -3492,12 +3505,274 @@ function stopSpeaking() {
   if (voiceSynthesis) voiceSynthesis.cancel();
 }
 
+// ════════════════════════════════════════════════════
+//  DÉCLARATIONS D'ŒUVRES
+// ════════════════════════════════════════════════════
+
+function declStatusLabel(s) {
+  return { draft: "Brouillon", submitted: "Soumise", accepted: "Acceptée", rejected: "Rejetée" }[s] || s;
+}
+function declStatusColor(s) {
+  return { draft: "#888", submitted: "#1a6fb5", accepted: "#27ae60", rejected: "#c0392b" }[s] || "#888";
+}
+
+async function loadDeclarations() {
+  const society = document.getElementById("decl-filter-society")?.value || "";
+  const status  = document.getElementById("decl-filter-status")?.value  || "";
+  const qs = new URLSearchParams();
+  if (society) qs.set("society", society);
+  if (status)  qs.set("status",  status);
+
+  try {
+    const [items, stats] = await Promise.all([
+      request(`/api/declarations?${qs}`),
+      request("/api/declarations/stats")
+    ]);
+    renderSocietiesGrid(stats);
+    renderDeclPortals();
+    renderDeclarations(items);
+  } catch (e) {
+    const el = document.getElementById("declarations-list");
+    if (el) el.innerHTML = `<div class="empty-state" style="color:var(--red)">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderSocietiesGrid(stats) {
+  const grid = document.getElementById("decl-societies-grid");
+  if (!grid) return;
+  // Build count map
+  const counts = {};
+  for (const row of stats) {
+    if (!counts[row.target_org]) counts[row.target_org] = { total: 0, accepted: 0, submitted: 0, draft: 0, rejected: 0 };
+    counts[row.target_org][row.status] = (counts[row.target_org][row.status] || 0) + row.count;
+    counts[row.target_org].total += row.count;
+  }
+  grid.innerHTML = SOCIETIES.map(s => {
+    const c = counts[s.id] || { total: 0, accepted: 0, submitted: 0 };
+    return `
+      <div class="decl-society-card" style="--soc-color:${s.color}" onclick="document.getElementById('decl-filter-society').value='${s.id}';loadDeclarations()">
+        <div class="decl-soc-header">
+          <span class="decl-soc-name">${escapeHtml(s.name)}</span>
+          ${c.total > 0 ? `<span class="decl-soc-badge">${c.total}</span>` : ""}
+        </div>
+        <div class="decl-soc-type">${escapeHtml(s.type)} · ${escapeHtml(s.scope)}</div>
+        ${c.total > 0 ? `
+          <div class="decl-soc-stats">
+            ${c.accepted ? `<span style="color:#27ae60">✓ ${c.accepted}</span>` : ""}
+            ${c.submitted ? `<span style="color:#1a6fb5">↑ ${c.submitted}</span>` : ""}
+            ${c.draft ? `<span style="color:#888">✎ ${c.draft}</span>` : ""}
+            ${c.rejected ? `<span style="color:#c0392b">✕ ${c.rejected}</span>` : ""}
+          </div>
+        ` : `<div class="decl-soc-stats" style="color:var(--text-faint);font-size:11px">Aucune déclaration</div>`}
+      </div>
+    `;
+  }).join("");
+}
+
+function renderDeclPortals() {
+  const grid = document.getElementById("decl-portals-grid");
+  if (!grid) return;
+  grid.innerHTML = SOCIETIES.map(s => `
+    <div class="decl-portal-card">
+      <div class="decl-portal-name" style="color:${s.color}">${escapeHtml(s.name)}</div>
+      <div class="decl-portal-full">${escapeHtml(s.full)}</div>
+      <div class="decl-portal-scope">${escapeHtml(s.scope)}</div>
+      <div class="decl-portal-links">
+        <a href="${s.portal}" target="_blank" rel="noopener noreferrer" class="decl-portal-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+          Portail
+        </a>
+        ${s.search !== s.portal ? `
+          <a href="${s.search}" target="_blank" rel="noopener noreferrer" class="decl-portal-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            Répertoire
+          </a>
+        ` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderDeclarations(items) {
+  const el = document.getElementById("declarations-list");
+  if (!el) return;
+  if (!items || items.length === 0) {
+    el.innerHTML = `<div class="empty-state">Aucune déclaration. Cliquez sur "Déclarer une œuvre" pour commencer.</div>`;
+    return;
+  }
+  el.innerHTML = items.map(d => {
+    const soc = SOCIETIES.find(s => s.id === d.target_org) || { color: "#888", name: d.target_org };
+    return `
+      <div class="decl-row">
+        <div class="decl-row-soc" style="background:${soc.color}22;color:${soc.color};border-color:${soc.color}44">${escapeHtml(d.target_org)}</div>
+        <div class="decl-row-info">
+          <div class="decl-row-work">${escapeHtml(d.work_title || "Œuvre inconnue")}</div>
+          <div class="decl-row-meta">
+            ${d.artist_name ? escapeHtml(d.artist_name) + " · " : ""}
+            ${d.iswc ? "ISWC: " + escapeHtml(d.iswc) + " · " : ""}
+            ${d.reference ? "Réf: " + escapeHtml(d.reference) + " · " : ""}
+            ${d.submitted_at ? "Soumis le " + formatDate(d.submitted_at) : ""}
+          </div>
+          ${d.notes ? `<div class="decl-row-notes">${escapeHtml(d.notes)}</div>` : ""}
+        </div>
+        <div class="decl-row-status">
+          <span class="decl-status-badge" style="background:${declStatusColor(d.status)}22;color:${declStatusColor(d.status)};border-color:${declStatusColor(d.status)}44">
+            ${declStatusLabel(d.status)}
+          </span>
+        </div>
+        <div class="decl-row-actions">
+          <select class="decl-status-select" onchange="updateDeclarationStatus('${escapeHtml(d.id)}',this.value)" title="Changer le statut">
+            <option value="draft"     ${d.status==="draft"     ?"selected":""}>Brouillon</option>
+            <option value="submitted" ${d.status==="submitted" ?"selected":""}>Soumise</option>
+            <option value="accepted"  ${d.status==="accepted"  ?"selected":""}>Acceptée</option>
+            <option value="rejected"  ${d.status==="rejected"  ?"selected":""}>Rejetée</option>
+          </select>
+          <button class="icon-btn" onclick="editDeclaration(${JSON.stringify(d)})" title="Modifier">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          </button>
+          <button class="icon-btn" style="color:var(--red)" onclick="deleteDeclaration('${escapeHtml(d.id)}')" title="Supprimer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function openDeclarationModal(prefillWorkId = "") {
+  document.getElementById("decl-edit-id").value = "";
+  document.getElementById("decl-modal-title").textContent = "Déclarer une œuvre";
+  document.getElementById("decl-reference").value = "";
+  document.getElementById("decl-submitted-at").value = "";
+  document.getElementById("decl-notes").value = "";
+  document.getElementById("decl-status").value = "draft";
+  // Populate works dropdown
+  const sel = document.getElementById("decl-work-id");
+  const works = state.dashboard?.works || [];
+  sel.innerHTML = `<option value="">Sélectionner une œuvre...</option>` +
+    works.map(w => `<option value="${escapeHtml(w.id)}" ${w.id === prefillWorkId ? "selected" : ""}>${escapeHtml(w.title)}${w.artist_name ? " — " + escapeHtml(w.artist_name) : ""}</option>`).join("");
+  document.getElementById("declaration-modal").classList.remove("hidden");
+}
+
+function editDeclaration(d) {
+  document.getElementById("decl-edit-id").value = d.id;
+  document.getElementById("decl-modal-title").textContent = "Modifier la déclaration";
+  // Populate works
+  const sel = document.getElementById("decl-work-id");
+  const works = state.dashboard?.works || [];
+  sel.innerHTML = `<option value="">Sélectionner une œuvre...</option>` +
+    works.map(w => `<option value="${escapeHtml(w.id)}" ${w.id === d.work_id ? "selected" : ""}>${escapeHtml(w.title)}${w.artist_name ? " — " + escapeHtml(w.artist_name) : ""}</option>`).join("");
+  document.getElementById("decl-society").value = d.target_org || "";
+  document.getElementById("decl-status").value = d.status || "draft";
+  document.getElementById("decl-reference").value = d.reference || "";
+  document.getElementById("decl-submitted-at").value = d.submitted_at ? d.submitted_at.substring(0,10) : "";
+  document.getElementById("decl-notes").value = d.notes || "";
+  document.getElementById("declaration-modal").classList.remove("hidden");
+}
+
+async function saveDeclaration(e) {
+  e.preventDefault();
+  const editId = document.getElementById("decl-edit-id").value;
+  const body = {
+    workId:      document.getElementById("decl-work-id").value,
+    targetOrg:   document.getElementById("decl-society").value,
+    status:      document.getElementById("decl-status").value,
+    reference:   document.getElementById("decl-reference").value,
+    submittedAt: document.getElementById("decl-submitted-at").value || "",
+    notes:       document.getElementById("decl-notes").value
+  };
+  try {
+    if (editId) {
+      await request(`/api/declarations/${editId}`, { method: "PATCH", body: JSON.stringify(body) });
+    } else {
+      await request("/api/declarations", { method: "POST", body: JSON.stringify(body) });
+    }
+    closeDeclarationModal();
+    showToast(editId ? "Déclaration mise à jour" : "Déclaration enregistrée");
+    loadDeclarations();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function updateDeclarationStatus(id, status) {
+  try {
+    await request(`/api/declarations/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
+    showToast("Statut mis à jour");
+    loadDeclarations();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function deleteDeclaration(id) {
+  if (!confirm("Supprimer cette déclaration ?")) return;
+  try {
+    await request(`/api/declarations/${id}`, { method: "DELETE" });
+    showToast("Déclaration supprimée");
+    loadDeclarations();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+function closeDeclarationModal() {
+  const m = document.getElementById("declaration-modal");
+  if (m) m.classList.add("hidden");
+}
+
+function searchPerformances() {
+  const q = (document.getElementById("perf-search-input")?.value || "").toLowerCase().trim();
+  const el = document.getElementById("perf-search-results");
+  if (!el) return;
+  if (!q) { el.innerHTML = ""; return; }
+  const works = state.dashboard?.works || [];
+  const recordings = state.dashboard?.recordings || [];
+  const matchW = works.filter(w =>
+    w.title?.toLowerCase().includes(q) ||
+    w.artist_name?.toLowerCase().includes(q) ||
+    w.iswc?.toLowerCase().includes(q)
+  );
+  const matchR = recordings.filter(r =>
+    r.title?.toLowerCase().includes(q) ||
+    r.isrc?.toLowerCase().includes(q)
+  );
+  if (matchW.length === 0 && matchR.length === 0) {
+    el.innerHTML = `<div class="empty-state">Aucun résultat local pour « ${escapeHtml(q)} »</div>`;
+    return;
+  }
+  const rows = [
+    ...matchW.map(w => `
+      <div class="decl-row">
+        <div class="decl-row-soc" style="background:rgba(166,124,46,0.12);color:var(--gold);border-color:rgba(166,124,46,0.3)">Œuvre</div>
+        <div class="decl-row-info">
+          <div class="decl-row-work">${escapeHtml(w.title)}</div>
+          <div class="decl-row-meta">${w.artist_name ? escapeHtml(w.artist_name) + " · " : ""}ISWC: ${w.iswc || "N/A"} · ${w.society}</div>
+        </div>
+        <div class="decl-row-actions">
+          <button class="btn-ghost" style="font-size:11px;padding:4px 8px" onclick="openDeclarationModal('${escapeHtml(w.id)}')">Déclarer</button>
+        </div>
+      </div>
+    `),
+    ...matchR.map(r => `
+      <div class="decl-row">
+        <div class="decl-row-soc" style="background:rgba(176,72,152,0.12);color:#B04898;border-color:rgba(176,72,152,0.3)">Master</div>
+        <div class="decl-row-info">
+          <div class="decl-row-work">${escapeHtml(r.title)}</div>
+          <div class="decl-row-meta">ISRC: ${r.isrc || "N/A"} · ${r.distributor || ""}</div>
+        </div>
+      </div>
+    `)
+  ];
+  el.innerHTML = rows.join("");
+}
+
 // Fermeture des modales par ESC
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   const closers = [
     closeContactModal, closeImportModal, closeCampaignModal,
-    closeInvoiceModal, closeMemoryModal, closeSkillModal
+    closeInvoiceModal, closeMemoryModal, closeSkillModal, closeDeclarationModal
   ];
   closers.forEach(fn => { try { fn(); } catch(_) {} });
 });

@@ -15,6 +15,7 @@ const { buildContactsRouter } = require("./routes/contacts");
 const { buildMailingRouter } = require("./routes/mailing");
 const { buildInvoicesRouter } = require("./routes/invoices");
 const { buildReportsRouter } = require("./routes/reports");
+const { buildDeclarationsRouter } = require("./routes/declarations");
 
 function createApp(db, config) {
   const app = express();
@@ -37,7 +38,7 @@ function createApp(db, config) {
           upgradeInsecureRequests: null
         }
       },
-      hsts: false,
+      hsts: { maxAge: 31536000, includeSubDomains: true },
       referrerPolicy: { policy: "strict-origin-when-cross-origin" },
       crossOriginEmbedderPolicy: false,
       crossOriginOpenerPolicy: { policy: "same-origin" }
@@ -90,6 +91,7 @@ function createApp(db, config) {
   app.use("/api/mailing", buildMailingRouter(db));
   app.use("/api/invoices", buildInvoicesRouter(db));
   app.use("/api/reports", buildReportsRouter(db));
+  app.use("/api/declarations", buildDeclarationsRouter(db));
   app.use("/api", buildApiRouter(db, config));
   app.use(express.static(path.join(config.projectRoot, "public")));
 
