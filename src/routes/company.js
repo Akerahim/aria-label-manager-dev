@@ -3,6 +3,7 @@ const { z } = require("zod");
 const { asyncHandler } = require("../lib/http");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { verifyCsrf } = require("../middleware/csrf");
+const { findUserById } = require("../services/repository");
 
 const profileSchema = z.object({
   name: z.string().max(160).optional().or(z.literal("")),
@@ -25,15 +26,23 @@ const profileSchema = z.object({
 function buildCompanyRouter(db) {
   const router = express.Router();
   router.use(requireAuth);
+  router.use(asyncHandler(async (req, _res, next) => {
+    req.currentUser = req.session.userId ? await findUserById(db, req.session.userId) : null;
+    next();
+  }));
 
-  router.get("/", asyncHandler(async (_req, res) => {
+  router.get("/", asyncHandler(async (req, res) => {
     const [profile, smtp] = await Promise.all([
       db.query("SELECT * FROM company_profile WHERE id = 1 LIMIT 1"),
       db.query("SELECT key, value FROM app_settings WHERE key IN ('smtp_host','smtp_port','smtp_user','smtp_secure')")
     ]);
     const smtpData = {};
-    smtp.rows.forEach(r => { smtpData[r.key] = r.value; });
-    res.json({ ...(profile.rows[0] || {}), smtp: smtpData });
+    // Only expose SMTP config to admin/manager roles
+    const isPrivileged = req.currentUser && ["admin", "manager"].includes(req.currentUser.role);
+    if (isPrivileged) {
+      smtp.rows.forEach(r => { smtpData[r.key] = r.value; });
+    }
+    res.json({ ...(profile.rows[0] || {}), smtp: isPrivileged ? smtpData : null });
   }));
 
   const smtpSchema = z.object({

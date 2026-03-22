@@ -1,9 +1,10 @@
 const express = require("express");
 const { z } = require("zod");
 const { asyncHandler } = require("../lib/http");
-const { requireAuth } = require("../middleware/auth");
+const { requireAuth, requireRole } = require("../middleware/auth");
 const { verifyCsrf } = require("../middleware/csrf");
 const { createId } = require("../lib/ids");
+const { findUserById } = require("../services/repository");
 
 const memorySchema = z.object({
   category: z.enum(["general", "artist", "finance", "legal", "contact", "process"]).default("general"),
@@ -23,6 +24,10 @@ const skillSchema = z.object({
 function buildMemoryRouter(db) {
   const router = express.Router();
   router.use(requireAuth);
+  router.use(asyncHandler(async (req, _res, next) => {
+    req.currentUser = req.session.userId ? await findUserById(db, req.session.userId) : null;
+    next();
+  }));
 
   // ── Mémoire ──
   router.get("/entries", asyncHandler(async (_req, res) => {
@@ -51,7 +56,7 @@ function buildMemoryRouter(db) {
     res.json(r.rows);
   }));
 
-  router.post("/skills", verifyCsrf, asyncHandler(async (req, res) => {
+  router.post("/skills", verifyCsrf, requireRole(["admin", "manager"]), asyncHandler(async (req, res) => {
     const p = skillSchema.parse(req.body);
     const id = createId("skill");
     await db.query(`
@@ -61,7 +66,7 @@ function buildMemoryRouter(db) {
     res.status(201).json({ ok: true, id });
   }));
 
-  router.patch("/skills/:id", verifyCsrf, asyncHandler(async (req, res) => {
+  router.patch("/skills/:id", verifyCsrf, requireRole(["admin", "manager"]), asyncHandler(async (req, res) => {
     const p = skillSchema.partial().parse(req.body);
     if (typeof p.isActive !== "undefined") {
       await db.query("UPDATE agent_skills SET is_active = $1 WHERE id = $2", [p.isActive, req.params.id]);
@@ -69,7 +74,7 @@ function buildMemoryRouter(db) {
     res.json({ ok: true });
   }));
 
-  router.delete("/skills/:id", verifyCsrf, asyncHandler(async (req, res) => {
+  router.delete("/skills/:id", verifyCsrf, requireRole(["admin", "manager"]), asyncHandler(async (req, res) => {
     await db.query("DELETE FROM agent_skills WHERE id = $1", [req.params.id]);
     res.json({ ok: true });
   }));

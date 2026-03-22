@@ -580,11 +580,17 @@ const GROUP_SECTIONS = {
   catalog: ["works", "recordings", "tasks"],
   contracts: ["contracts"],
   marketing: ["marketing", "marketing-editor", "social-media", "visuals"],
-  grants: ["grants"],
-  claims: ["claims"],
-  finance: ["finance", "reports"],
-  crm: ["contacts", "mailing", "invoices"],
-  admin: ["company", "memory"]
+  crm: ["contacts", "mailing", "invoices", "company", "memory"],
+  finance: ["finance", "reports", "grants", "claims"]
+};
+
+const GROUP_LABELS = {
+  dashboard: "Dashboard",
+  catalog: "Catalogue",
+  contracts: "Droits & Contrats",
+  marketing: "Marketing",
+  crm: "CRM & Contacts",
+  finance: "Finance & Subventions"
 };
 
 const CLAUDE_CHROME_PRODUCT_URL = "https://claude.ai/chrome";
@@ -1350,18 +1356,26 @@ function renderApp() {
 }
 
 function updateSidebarActive() {
-  document.querySelectorAll(".side-btn[data-section], .side-item[data-section]").forEach((btn) => {
+  // Update subpanel side-items
+  document.querySelectorAll(".subpanel-nav .side-item[data-section]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.section === state.currentSection);
   });
-  // Also update avatar tooltip
+  // Update rail items (highlight active group)
+  document.querySelectorAll(".rail-item[data-group]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.group === state.currentGroup);
+  });
+  // Show correct subpanel group
+  document.querySelectorAll(".subpanel-group").forEach(el => {
+    el.classList.toggle("active", el.id === `subpanel-${state.currentGroup}`);
+  });
+  // Update subpanel title
+  const titleEl = document.getElementById("subpanel-title");
+  if (titleEl) titleEl.textContent = GROUP_LABELS[state.currentGroup] || state.currentGroup;
+  // Update avatar
   const avatar = document.getElementById("avatar");
   if (avatar && state.auth) {
     avatar.title = `${state.auth.full_name} · ${state.auth.role}`;
     avatar.textContent = initials(state.auth.full_name);
-  }
-  const userInfo = document.getElementById("sidebar-user-info");
-  if (userInfo && state.auth) {
-    userInfo.textContent = `${state.auth.full_name} · ${state.auth.role}`;
   }
 }
 
@@ -1386,26 +1400,13 @@ function renderGroupBadges() {
     }
   }
 
-  // Mettre à jour l'état actif des groupes
-  document.querySelectorAll(".nav-grp").forEach((groupEl) => {
-    const group = groupEl.dataset.grp;
-    const isActive = group === state.currentGroup;
-    groupEl.dataset.active = isActive ? "true" : "false";
-    const btn = groupEl.querySelector(".nav-grp-hdr");
-    if (btn) btn.classList.toggle("active", isActive);
-  });
-
-  // Mettre à jour les sous-items actifs
-  document.querySelectorAll(".nav-sub-item").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.section === state.currentSection);
-  });
+  // Mettre à jour le rail et le subpanel
+  updateSidebarActive();
 }
 
 function toggleNavGroup(group) {
-  const groupEl = document.querySelector(`.nav-grp[data-grp="${group}"]`);
-  if (!groupEl) return;
-  groupEl.classList.toggle("closed");
-  renderGroupBadges();
+  // Compatibilité ancienne API — redirige vers openSubpanel
+  openSubpanel(group);
 }
 
 function toggleSidebar() {
@@ -1418,12 +1419,32 @@ function toggleSidebar() {
 }
 
 function restoreSidebarState() {
-  state.sidebarExpanded = true;
-  localStorage.setItem("aria_sidebar_expanded", "1");
+  const saved = localStorage.getItem("aria_sidebar_expanded");
+  state.sidebarExpanded = saved !== "0";
   const sidebar = document.getElementById("sidebar");
-  if (sidebar) sidebar.classList.remove("collapsed");
-  // Tous les groupes ouverts par défaut
-  document.querySelectorAll(".nav-grp").forEach(el => el.classList.remove("closed"));
+  if (sidebar) sidebar.classList.toggle("collapsed", !state.sidebarExpanded);
+}
+
+function openSubpanel(group) {
+  // Update rail active state
+  document.querySelectorAll(".rail-item[data-group]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.group === group);
+  });
+  // Show matching subpanel group, hide others
+  document.querySelectorAll(".subpanel-group").forEach(el => {
+    el.classList.toggle("active", el.id === `subpanel-${group}`);
+  });
+  // Update subpanel title
+  const titleEl = document.getElementById("subpanel-title");
+  if (titleEl) titleEl.textContent = GROUP_LABELS[group] || group;
+  // Expand sidebar if collapsed
+  if (!state.sidebarExpanded) {
+    state.sidebarExpanded = true;
+    const sidebar = document.getElementById("sidebar");
+    if (sidebar) sidebar.classList.remove("collapsed");
+    localStorage.setItem("aria_sidebar_expanded", "1");
+  }
+  state.currentGroup = group;
 }
 
 function toggleCopilot() {
@@ -1624,34 +1645,21 @@ function moduleGlyph(key) {
 }
 
 function switchGroup(group) {
-  state.currentGroup = group;
-
-  // Pour dashboard (pas de sous-items), naviguer directement
+  openSubpanel(group);
   if (group === "dashboard") {
     switchSection("dashboard");
-    renderGroupBadges();
     return;
   }
-
-  // Ouvrir le groupe dans la sidebar
-  const groupEl = document.querySelector(`.nav-grp[data-grp="${group}"]`);
-  if (groupEl && !groupEl.classList.contains("open")) {
-    groupEl.classList.add("open");
-    state.openNavGroups.add(group);
-  }
-
   const preferred = GROUP_SECTIONS[group]?.[0];
   if (preferred) switchSection(preferred);
-  renderGroupBadges();
 }
 
 function updateBreadcrumb() {
   if (!els.topbarBreadcrumb) return;
-  const groupLabel = document.querySelector(`.nav-grp[data-grp="${state.currentGroup}"] .nav-grp-hdr`);
-  const sectionBtn = document.querySelector(`.nav-sub-item[data-section="${state.currentSection}"], .side-item[data-section="${state.currentSection}"]`);
-  const groupName = groupLabel?.textContent?.trim() || state.currentGroup;
+  const groupName = GROUP_LABELS[state.currentGroup] || state.currentGroup;
+  const sectionBtn = document.querySelector(`.subpanel-nav .side-item[data-section="${state.currentSection}"]`);
   const sectionLabelEl = sectionBtn?.querySelector(".side-label");
-  const sectionName = sectionLabelEl?.textContent?.trim() || sectionBtn?.textContent?.trim() || "";
+  const sectionName = sectionLabelEl?.textContent?.trim() || "";
   if (state.currentSection === "dashboard") {
     els.topbarBreadcrumb.innerHTML = `<span class="bc-item bc-active">Dashboard</span>`;
   } else if (sectionName) {
@@ -1673,10 +1681,6 @@ function switchSection(section) {
     state.currentGroup = derivedGroup[0];
     renderGroupBadges();
   }
-  // Mettre à jour les sous-items actifs
-  document.querySelectorAll(".nav-sub-item").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.section === section);
-  });
   updateSidebarActive();
   updateBreadcrumb();
   // Load data for new modules
@@ -2500,6 +2504,18 @@ document.addEventListener("click", async (event) => {
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "e", metaKey: true, bubbles: true }));
         showToast(t("agentic.chrome.openPanel"));
         break;
+      case "rail-nav": {
+        const railGroup = target.dataset.group;
+        const railSection = target.dataset.section;
+        openSubpanel(railGroup);
+        if (railSection) {
+          switchSection(railSection);
+        } else {
+          const preferred = GROUP_SECTIONS[railGroup]?.[0];
+          if (preferred) switchSection(preferred);
+        }
+        break;
+      }
       case "toggle-nav-group":
         toggleNavGroup(target.dataset.group);
         break;

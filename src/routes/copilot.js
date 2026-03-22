@@ -11,7 +11,7 @@ function buildCopilotRouter(db, config) {
 
   const copilotSchema = z.object({
     locale: z.enum(["fr", "en"]).optional(),
-    section: z.enum(["dashboard", "works", "recordings", "tasks", "contracts", "marketing", "grants", "claims", "finance"]).optional(),
+    section: z.enum(["dashboard", "works", "recordings", "tasks", "contracts", "marketing", "marketing-editor", "social-media", "visuals", "grants", "claims", "finance", "reports", "contacts", "mailing", "invoices", "company", "memory"]).optional(),
     contextEntity: z
       .object({
         type: z.string().min(1).max(64),

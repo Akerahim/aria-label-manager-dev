@@ -122,155 +122,161 @@
 
     <div class="app hidden" id="app-shell">
       <aside class="sidebar" id="sidebar">
-        <div class="sidebar-head">
-          <button class="side-logo" type="button" data-action="nav-section" data-section="dashboard">
-            <span class="logo-ring"></span>
-            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 4 L28 10 L28 22 L16 28 L4 22 L4 10 Z" stroke="currentColor" stroke-width="1.2"></path><path d="M16 10 L22 13 L22 19 L16 22 L10 19 L10 13 Z" stroke="currentColor" stroke-width="1"></path><circle cx="16" cy="16" r="2" fill="currentColor"></circle></svg>
-          </button>
-          <span class="sidebar-brand">ARIA</span>
-          <button class="sidebar-toggle-btn" type="button" data-action="toggle-sidebar" title="Réduire le menu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="18" rx="1"></rect><line x1="14" y1="9" x2="21" y2="9"></line><line x1="14" y1="15" x2="21" y2="15"></line></svg>
-          </button>
+
+        <!-- ── RAIL : bande icônes étroite (toujours visible) ── -->
+        <div class="sidebar-rail">
+          <div class="rail-head">
+            <button class="side-logo" type="button" data-action="nav-section" data-section="dashboard" title="Accueil">
+              <span class="logo-ring"></span>
+              <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 4 L28 10 L28 22 L16 28 L4 22 L4 10 Z" stroke="currentColor" stroke-width="1.2"></path><path d="M16 10 L22 13 L22 19 L16 22 L10 19 L10 13 Z" stroke="currentColor" stroke-width="1"></path><circle cx="16" cy="16" r="2" fill="currentColor"></circle></svg>
+            </button>
+          </div>
+
+          <nav class="rail-nav" aria-label="Navigation principale">
+            <button class="rail-item" type="button" data-action="rail-nav" data-group="dashboard" data-section="dashboard" data-tip="Dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+            </button>
+            <button class="rail-item" type="button" data-action="rail-nav" data-group="catalog" data-tip="Catalogue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="15" y2="17"></line></svg>
+            </button>
+            <button class="rail-item" type="button" data-action="rail-nav" data-group="contracts" data-tip="Droits & Contrats">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </button>
+            <button class="rail-item" type="button" data-action="rail-nav" data-group="marketing" data-tip="Marketing">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+            </button>
+            <button class="rail-item" type="button" data-action="rail-nav" data-group="crm" data-tip="CRM & Contacts">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </button>
+            <button class="rail-item" type="button" data-action="rail-nav" data-group="finance" data-tip="Finance & Subventions">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"></path><path d="M7 14l4-4 3 3 5-7"></path></svg>
+            </button>
+          </nav>
+
+          <div class="rail-foot">
+            <button class="rail-item" type="button" data-action="toggle-copilot" data-tip="ARIA Copilote" id="copilot-side-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            </button>
+            <button class="rail-item" type="button" data-action="rail-nav" data-group="crm" data-section="company" data-tip="Paramètres société">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+            <button class="rail-item rail-logout" type="button" data-action="logout" data-tip="Déconnexion">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            </button>
+            <div class="rail-avatar" id="avatar">AR</div>
+          </div>
         </div>
 
-        <nav class="side-nav" id="sidebar-nav">
-
-          <button class="side-item" type="button" data-action="nav-section" data-section="dashboard" id="nav-btn-dashboard" data-tip="Tableau de bord — vue d'ensemble du label">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
-            <span class="side-label">Dashboard</span>
-          </button>
-
-          <div class="nav-grp" data-grp="catalog">
-            <button class="nav-grp-hdr" type="button" data-action="toggle-nav-group" data-group="catalog">
-              Catalogue <span class="nav-grp-chevron">▾</span>
+        <!-- ── SUBPANEL : panneau contextuel glissant ── -->
+        <div class="sidebar-subpanel" id="sidebar-subpanel">
+          <div class="subpanel-head">
+            <span class="subpanel-title" id="subpanel-title">Navigation</span>
+            <button class="sidebar-toggle-btn" type="button" data-action="toggle-sidebar" title="Réduire le menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="15 18 9 12 15 6"></polyline></svg>
             </button>
-            <div class="nav-grp-body">
-              <button class="side-item" type="button" data-action="nav-section" data-section="works" id="nav-btn-works" data-tip="Gérer les œuvres musicales et audiovisuelles">
+          </div>
+
+          <nav class="subpanel-nav" id="sidebar-nav" aria-label="Sous-navigation">
+
+            <!-- Dashboard -->
+            <div class="subpanel-group active" id="subpanel-dashboard">
+              <button class="side-item" type="button" data-action="nav-section" data-section="dashboard" id="nav-btn-dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+                <span class="side-label">Dashboard</span>
+              </button>
+            </div>
+
+            <!-- Catalogue -->
+            <div class="subpanel-group" id="subpanel-catalog">
+              <button class="side-item" type="button" data-action="nav-section" data-section="works" id="nav-btn-works">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                 <span class="side-label">Oeuvres</span>
               </button>
-              <button class="side-item" type="button" data-action="nav-section" data-section="recordings" id="nav-btn-recordings" data-tip="Masters, versions et enregistrements">
+              <button class="side-item" type="button" data-action="nav-section" data-section="recordings" id="nav-btn-recordings">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="3" x2="12" y2="6"></line></svg>
                 <span class="side-label">Masters</span>
               </button>
-              <button class="side-item" type="button" data-action="nav-section" data-section="tasks" id="nav-btn-tasks" data-tip="Tâches et suivi des actions">
+              <button class="side-item" type="button" data-action="nav-section" data-section="tasks" id="nav-btn-tasks">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
                 <span class="side-label">Tâches</span>
               </button>
             </div>
-          </div>
 
-          <div class="nav-grp" data-grp="contracts">
-            <button class="nav-grp-hdr" type="button" data-action="toggle-nav-group" data-group="contracts">
-              Droits &amp; Contrats <span class="nav-grp-chevron">▾</span>
-            </button>
-            <div class="nav-grp-body">
-              <button class="side-item" type="button" data-action="nav-section" data-section="contracts" id="nav-btn-contracts" data-tip="Contrats de cession, licences et édition">
+            <!-- Droits & Contrats -->
+            <div class="subpanel-group" id="subpanel-contracts">
+              <button class="side-item" type="button" data-action="nav-section" data-section="contracts" id="nav-btn-contracts">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                 <span class="side-label">Contrats</span>
               </button>
             </div>
-          </div>
 
-          <div class="nav-grp" data-grp="marketing">
-            <button class="nav-grp-hdr" type="button" data-action="toggle-nav-group" data-group="marketing">
-              Marketing <span class="nav-grp-chevron">▾</span>
-            </button>
-            <div class="nav-grp-body">
-              <button class="side-item" type="button" data-action="nav-section" data-section="visuals" id="nav-btn-visuals" data-tip="Créer des visuels marketing et Smart URL">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <!-- Marketing -->
+            <div class="subpanel-group" id="subpanel-marketing">
+              <button class="side-item" type="button" data-action="nav-section" data-section="visuals" id="nav-btn-visuals">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                 <span class="side-label">Visuels &amp; Smart URL</span>
               </button>
-              <button class="side-item" type="button" data-action="nav-section" data-section="marketing" id="nav-btn-marketing" data-tip="Campagnes promotionnelles et mailing">
+              <button class="side-item" type="button" data-action="nav-section" data-section="marketing" id="nav-btn-marketing">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
                 <span class="side-label">Campagnes</span>
               </button>
-              <button class="side-item" type="button" data-action="nav-section" data-section="marketing-editor" id="nav-btn-marketing-editor" data-tip="Rédiger articles, newsletters et communiqués">
+              <button class="side-item" type="button" data-action="nav-section" data-section="marketing-editor" id="nav-btn-marketing-editor">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                 <span class="side-label">Éditeur articles</span>
               </button>
-              <button class="side-item" type="button" data-action="nav-section" data-section="social-media" id="nav-btn-social-media" data-tip="Générer des posts pour les réseaux sociaux">
+              <button class="side-item" type="button" data-action="nav-section" data-section="social-media" id="nav-btn-social-media">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                 <span class="side-label">Réseaux sociaux</span>
               </button>
             </div>
-          </div>
 
-          <div class="nav-grp" data-grp="crm">
-            <button class="nav-grp-hdr" type="button" data-action="toggle-nav-group" data-group="crm">
-              CRM &amp; Contacts <span class="nav-grp-chevron">▾</span>
-            </button>
-            <div class="nav-grp-body">
-              <button class="side-item" type="button" data-action="nav-section" data-section="contacts" id="nav-btn-contacts" data-tip="Gérer et importer vos contacts professionnels">
+            <!-- CRM & Contacts -->
+            <div class="subpanel-group" id="subpanel-crm">
+              <button class="side-item" type="button" data-action="nav-section" data-section="contacts" id="nav-btn-contacts">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                 <span class="side-label">Contacts</span>
               </button>
-              <button class="side-item" type="button" data-action="nav-section" data-section="mailing" id="nav-btn-mailing" data-tip="Créer et envoyer des campagnes email">
+              <button class="side-item" type="button" data-action="nav-section" data-section="mailing" id="nav-btn-mailing">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                 <span class="side-label">Mailing</span>
               </button>
-              <button class="side-item" type="button" data-action="nav-section" data-section="invoices" id="nav-btn-invoices" data-tip="Facturation et suivi des paiements">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              <button class="side-item" type="button" data-action="nav-section" data-section="invoices" id="nav-btn-invoices">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                 <span class="side-label">Factures</span>
               </button>
-              <button class="side-item" type="button" data-action="nav-section" data-section="company" id="nav-btn-company" data-tip="Profil société, SIRET, IBAN et SMTP">
+              <button class="side-item" type="button" data-action="nav-section" data-section="company" id="nav-btn-company">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                 <span class="side-label">Société</span>
               </button>
-              <button class="side-item" type="button" data-action="nav-section" data-section="memory" id="nav-btn-memory" data-tip="Mémoire contextuelle et compétences IA">
+              <button class="side-item" type="button" data-action="nav-section" data-section="memory" id="nav-btn-memory">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z"></path><path d="M12 6v6l4 2"></path></svg>
                 <span class="side-label">Mémoire &amp; Skills</span>
               </button>
             </div>
-          </div>
 
-          <div class="nav-grp" data-grp="finance">
-            <button class="nav-grp-hdr" type="button" data-action="toggle-nav-group" data-group="finance">
-              Finance &amp; Subventions <span class="nav-grp-chevron">▾</span>
-            </button>
-            <div class="nav-grp-body">
-              <button class="side-item" type="button" data-action="nav-section" data-section="reports" id="nav-btn-reports" data-tip="Générer des rapports détaillés sur votre label">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+            <!-- Finance & Subventions -->
+            <div class="subpanel-group" id="subpanel-finance">
+              <button class="side-item" type="button" data-action="nav-section" data-section="reports" id="nav-btn-reports">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><line x1="10" y1="9" x2="8" y2="9"></line></svg>
                 <span class="side-label">Rapports</span>
               </button>
-              <button class="side-item" type="button" data-action="nav-section" data-section="grants" id="nav-btn-grants" data-tip="Rechercher des subventions (CNM, ADAMI, etc.)">
+              <button class="side-item" type="button" data-action="nav-section" data-section="grants" id="nav-btn-grants">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
                 <span class="side-label">Subventions</span>
               </button>
-              <button class="side-item" type="button" data-action="nav-section" data-section="claims" id="nav-btn-claims" data-tip="Réclamations et litiges de droits">
+              <button class="side-item" type="button" data-action="nav-section" data-section="claims" id="nav-btn-claims">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                 <span class="side-label">Claims</span>
               </button>
-              <button class="side-item" type="button" data-action="nav-section" data-section="finance" id="nav-btn-finance" data-tip="Suivi des royalties et revenus">
+              <button class="side-item" type="button" data-action="nav-section" data-section="finance" id="nav-btn-finance">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"></path><path d="M7 14l4-4 3 3 5-7"></path></svg>
                 <span class="side-label">Finance</span>
               </button>
             </div>
-          </div>
 
-        </nav>
-
-        <div class="side-foot">
-          <button class="side-item" type="button" data-action="toggle-copilot" id="copilot-side-btn" title="ARIA Copilote">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-            <span class="side-label">ARIA Copilote</span>
-          </button>
-
-          <button class="side-item" type="button" data-action="open-module" data-module="settings" title="Paramètres">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-            <span class="side-label">Paramètres</span>
-          </button>
-
-          <button class="side-item side-logout" type="button" data-action="logout" title="Déconnexion">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-            <span class="side-label">Déconnexion</span>
-          </button>
-
-          <div class="side-user-row">
-            <div class="avatar" id="avatar">AR</div>
-            <span class="side-label side-user-info" id="sidebar-user-info"></span>
-          </div>
+          </nav>
         </div>
+
       </aside>
 
       <main class="main">

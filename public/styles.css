@@ -3613,3 +3613,361 @@ button {
   .btn-primary, .btn-ghost { font-size: 12px; padding: 8px 14px; }
   .card { padding: 12px !important; }
 }
+
+/* ============================================================
+   TWO-PANEL SIDEBAR — Rail + Subpanel (Netlify-style)
+   Override all previous sidebar rules
+   ============================================================ */
+
+/* Reset sidebar container */
+.sidebar {
+  width: auto !important;
+  min-width: auto !important;
+  overflow: visible !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+  background: transparent !important;
+  border-right: none !important;
+  transition: none !important;
+  display: flex !important;
+  position: relative;
+}
+
+/* ── Rail ── */
+.sidebar-rail {
+  width: 52px;
+  min-width: 52px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #0f0f13;
+  border-right: 1px solid rgba(255,255,255,0.05);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.rail-head {
+  width: 100%;
+  padding: 12px 8px 10px;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rail-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 7px;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.rail-nav::-webkit-scrollbar { display: none; }
+
+.rail-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 7px 10px;
+  width: 100%;
+  flex-shrink: 0;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+/* Rail item: icon-only button */
+.rail-item {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.38);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background 0.13s, color 0.13s;
+  flex-shrink: 0;
+}
+
+.rail-item svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  flex-shrink: 0;
+}
+
+.rail-item:hover {
+  background: rgba(255,255,255,0.07);
+  color: rgba(255,255,255,0.85);
+}
+
+.rail-item.active {
+  background: rgba(166,124,46,0.18);
+  color: var(--gold);
+}
+
+.rail-item.active:hover {
+  background: rgba(166,124,46,0.24);
+}
+
+.rail-item.rail-logout:hover {
+  background: rgba(196,75,48,0.15);
+  color: var(--red);
+}
+
+/* Rail tooltips via CSS */
+.rail-item[data-tip]::after {
+  content: attr(data-tip);
+  position: fixed;
+  left: 58px;
+  margin-top: -14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-family: var(--font-ui);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 9999;
+  box-shadow: var(--shadow-lg);
+}
+.rail-item[data-tip]:hover::after { opacity: 1; }
+
+/* Rail avatar */
+.rail-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1c1a2e, var(--gold));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  margin-top: 4px;
+  flex-shrink: 0;
+  cursor: default;
+  font-family: var(--font-ui);
+}
+
+/* ── Subpanel ── */
+.sidebar-subpanel {
+  width: 168px;
+  min-width: 168px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: #14141a;
+  border-right: 1px solid rgba(255,255,255,0.06);
+  overflow: hidden;
+  transition: width 0.24s cubic-bezier(0.4,0,0.2,1),
+              min-width 0.24s cubic-bezier(0.4,0,0.2,1),
+              opacity 0.2s ease;
+  opacity: 1;
+}
+
+/* Sidebar collapsed: subpanel slides out */
+.sidebar.collapsed .sidebar-subpanel {
+  width: 0 !important;
+  min-width: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Subpanel head */
+.subpanel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 12px;
+  min-height: 52px;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  gap: 6px;
+}
+
+.subpanel-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.04em;
+  flex: 1;
+}
+
+/* Toggle button */
+.sidebar-toggle-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+.sidebar-toggle-btn:hover {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.7);
+}
+.sidebar-toggle-btn svg { width: 14px; height: 14px; }
+
+/* Subpanel nav */
+.subpanel-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 6px;
+  gap: 1px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.subpanel-nav::-webkit-scrollbar { display: none; }
+
+/* Subpanel groups: hidden by default, shown when active */
+.subpanel-group {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+.subpanel-group.active {
+  display: flex;
+}
+
+/* Side items in subpanel */
+.subpanel-nav .side-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.62);
+  cursor: pointer;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-family: var(--font-ui);
+  text-align: left;
+  transition: background 0.12s, color 0.12s;
+  min-height: 34px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.subpanel-nav .side-item svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  flex-shrink: 0;
+  min-width: 15px;
+  opacity: 0.7;
+}
+
+.subpanel-nav .side-item .side-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subpanel-nav .side-item:hover {
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.88);
+}
+
+.subpanel-nav .side-item:hover svg { opacity: 1; }
+
+.subpanel-nav .side-item.active {
+  background: rgba(166,124,46,0.14);
+  color: var(--gold);
+}
+
+.subpanel-nav .side-item.active svg { opacity: 1; }
+.subpanel-nav .side-item.active:hover { background: rgba(166,124,46,0.2); }
+
+/* Dark theme rail refinements */
+[data-theme="dark"] .sidebar-rail {
+  background: linear-gradient(180deg, #0d0d11 0%, #111115 100%);
+}
+[data-theme="dark"] .sidebar-subpanel {
+  background: #13131a;
+}
+
+/* Light theme */
+[data-theme="light"] .sidebar-rail {
+  background: #1c1b28;
+}
+[data-theme="light"] .sidebar-subpanel {
+  background: #f5f3ef;
+  border-right-color: var(--border);
+}
+[data-theme="light"] .subpanel-nav .side-item {
+  color: var(--text-soft);
+}
+[data-theme="light"] .subpanel-nav .side-item:hover {
+  background: var(--gold-bg);
+  color: var(--gold);
+}
+[data-theme="light"] .subpanel-nav .side-item.active {
+  background: var(--gold-bg);
+  color: var(--gold);
+  font-weight: 600;
+}
+[data-theme="light"] .subpanel-title { color: var(--title); }
+[data-theme="light"] .sidebar-toggle-btn { color: var(--text-faint); }
+
+/* Mobile: sidebar overlays content */
+@media (max-width: 640px) {
+  .sidebar {
+    position: fixed !important;
+    left: -220px !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    z-index: 900 !important;
+    transition: left 0.28s cubic-bezier(0.4,0,0.2,1) !important;
+    width: 220px !important;
+  }
+  .sidebar.mobile-open {
+    left: 0 !important;
+  }
+  .sidebar.collapsed .sidebar-subpanel {
+    width: 168px !important;
+    min-width: 168px !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+}
+
+/* Cacher les anciens éléments sidebar (si restes) */
+.sidebar-head,
+.sidebar-header,
+.sidebar-footer,
+.side-nav:not(.subpanel-nav),
+.side-foot,
+.nav-grp {
+  display: none !important;
+}
